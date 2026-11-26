@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "fool-114-card-reworks",
+  "characterId": "FOOL",
+  "encounterId": "NIBBITS_NORMAL",
+  "seed": "FOOL114REGRESSION",
+  "enemyCurrentHp": 200,
+  "initialPlayerEnergy": 15,
+  "clearPlayerPiles": true,
+  "cards": [
+    {
+      "cardId": "ARROW_STAB",
+      "pile": "Hand"
+    },
+    {
+      "cardId": "TWIN_SHOT",
+      "pile": "Hand"
+    },
+    {
+      "cardId": "GROWTH",
+      "pile": "Hand"
+    },
+    {
+      "cardId": "SADNESS",
+      "pile": "Hand",
+      "count": 2
+    },
+    {
+      "cardId": "OPTIMISM",
+      "pile": "Hand"
+    },
+    {
+      "cardId": "FLORESCENCE",
+      "pile": "Hand",
+      "upgradeLevels": 1
+    },
+    {
+      "cardId": "DEFEND_FOOL",
+      "pile": "Hand"
+    },
+    {
+      "cardId": "STRIKE_FOOL",
+      "pile": "Draw"
+    },
+    {
+      "cardId": "WAH_KI",
+      "pile": "Discard"
+    }
+  ]
+}

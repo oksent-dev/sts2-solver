@@ -13,7 +13,7 @@
 | 放在哪里 | 放什么 |
 | --- | --- |
 | `Battle` | 会随分支变化、而且影响之后合法动作或结算的值。下限是原引擎状态键（`BuildStateKey`、`SimulatedCombatState.AppendFingerprint`）覆盖的内容；原引擎状态键漏掉但影响未来结算的值（例如回合数、Power 的 `AmountOnTurnStart`）也放进来。 |
-| `Rules` | 根导入时冻结、整场搜索不变的值：卡牌各升级等级的基础数值与费用、怪物行动的静态参数和编译后的状态机、可生成怪物的闭包、遭遇槽名、根监听前缀顺序、最大能量基础值、手牌上限、药水槽数、根药水（用来区分生成药水和根药水）、战斗内外的随机药水池、卡牌洗牌排序键、角色基础球槽数、固定遗物清单和遗物槽位映射等。`Rules` 是不可变引用类型，所有分支共享。完整字段见 [原生导入](import.md#41-31-个字段)。 |
+| `Rules` | 根导入时冻结、整场搜索不变的值：卡牌各升级等级的基础数值与费用、怪物行动的静态参数和编译后的状态机、可生成怪物的闭包、遭遇槽名、根监听前缀顺序、最大能量基础值、手牌上限、药水槽数、根药水（用来区分生成药水和根药水）、战斗内外的随机药水池、卡牌洗牌排序键、角色基础球槽数、固定遗物清单和遗物槽位映射等。`Rules` 是不可变引用类型，所有分支共享。完整字段见 [原生导入](import.md#41-规则字段)。 |
 | `Exec` | 一个动作执行期间的临时值，放在栈上，动作结束前排空，稳定边界上不存在（见第 4 节）。 |
 | 都不放 | 纯 UI、日志、显示名、派生启发式值。历史日志只保留会影响结算的计数器。 |
 
@@ -277,7 +277,7 @@ Osty 死亡后保留本体和 DieForYouPower，其它能力按原版死亡清理
 
 ### 4.1 规则表里的根级字段
 
-`Rules` 里有一些按根求值、整场不变的布尔或下标，用来让热路径在根不含相关内容时直接跳过：`HasIdentityContent`、`HasDecimalCardVars`、`HasTheftContent`、`HasHistoryCourse`、`HasPaelsLegion`（`GainBlock` 是否需要收集变化监听者列表）、`FurCoatSpawnHpOne`（命中的生成敌人当前生命设为 1）、`PenNibRelicIndex`、`RootSwordSageAmount` 等。怪物规则里的 `MonsterRules.InitialMoveLogged` 表示状态机构造器已经把初始行动记进日志，敌方回合内生成的召唤物要在生成时立即记录该行动。完整列表见 [原生导入](import.md#41-31-个字段)。
+`Rules` 里有一些按根求值、整场不变的布尔或下标，用来让热路径在根不含相关内容时直接跳过：`HasIdentityContent`、`HasDecimalCardVars`、`HasTheftContent`、`HasHistoryCourse`、`HasPaelsLegion`（`GainBlock` 是否需要收集变化监听者列表）、`FurCoatSpawnHpOne`（命中的生成敌人当前生命设为 1）、`PenNibRelicIndex`、`RootSwordSageAmount` 等。怪物规则里的 `MonsterRules.InitialMoveLogged` 表示状态机构造器已经把初始行动记进日志，敌方回合内生成的召唤物要在生成时立即记录该行动。完整列表见 [原生导入](import.md#41-规则字段)。
 
 生成候选池、随机药水池、按原卡展开的变化池也只在 `Rules` 里。
 

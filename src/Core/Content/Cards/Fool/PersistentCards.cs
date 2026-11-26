@@ -123,7 +123,7 @@ public sealed class MythicForm : CardDef
     public override void OnPlay(ref Exec x)
     {
         FoolEffects.Apply<MythicFormPower>(ref x, 1);
-        if (x.NeedsChoice || x.Card.Upgrade == 0) return;
+        if (x.R.Uses114Rules || x.NeedsChoice || x.Card.Upgrade == 0) return;
         int power = Kernel.FindPower(x.B, Limits.PlayerOwner, Registry.PowerId<MythicFormPower>());
         if (power >= 0) x.B.Powers[power].Aux0++;
     }

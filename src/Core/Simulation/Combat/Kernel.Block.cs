@@ -41,8 +41,12 @@ public static partial class Kernel
         if (modified > 0m)
         {
             // RecordPoweredCardBlockGained: block gained inside a card play with a Move prop.
-            if (hasCardSource && (props & ValueProps.Move) != 0)
+            if (hasCardSource && (props & ValueProps.Move) != 0
+                && (!x.R.Uses114Rules || x.PlayPosition >= 0 && !x.PlayGainedBlock))
+            {
                 x.B.AddCounter(Counter.BlockCardsPlayedThisTurn, 1);
+                x.PlayGainedBlock = true;
+            }
             ref Creature creature = ref x.B.Creature(owner);
             creature.Block = (int)Math.Min(creature.Block + modified, Limits.ValueClamp);
         }

@@ -55,8 +55,15 @@ public sealed class ImpaledPower : PowerDef
 
     public override void AfterDamageReceived(ref Exec x, Listener self, in DamageResult result, byte dealer)
     {
-        if (result.Receiver != self.Owner || dealer != x.B.Powers[self.Index].Applier
-            || !result.Props.IsPoweredAttack()) return;
+        if (result.Receiver != self.Owner || !result.Props.IsPoweredAttack()) return;
+        byte applier = x.B.Powers[self.Index].Applier;
+        // Game 0.114.0 ImpaledPower checks the card's owner. In single-player all cards belong
+        // to the player, including attacks they make through Osty.
+        if (x.R.Uses114Rules)
+        {
+            if (dealer == Limits.NoOwner || !result.HasCardSource || applier != Limits.PlayerOwner) return;
+        }
+        else if (dealer != applier) return;
         if (--x.B.Powers[self.Index].Aux0 > 0) return;
         x.B.Powers[self.Index].Aux0 = (int)x.R.PowerVar(Id, 0);
         Kernel.DislodgeArrow(ref x, self.Owner, result.HasCardSource, result.CardSource);

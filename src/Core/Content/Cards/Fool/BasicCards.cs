@@ -179,11 +179,17 @@ public sealed class KiWhip : CardDef
 public sealed class WahKi : CardDef
 {
     public override IReadOnlyList<string> VarNames => ["Damage", "HitCount", "Energy", "Cards"];
+    public override IReadOnlyList<string> VarNames114 => ["Damage", "HitCount"];
     public override IReadOnlyList<string> AppliedPowers => ["ENERGY_NEXT_TURN_POWER", "DRAW_CARDS_NEXT_TURN_POWER"];
     public override void OnPlay(ref Exec x)
     {
         FoolEffects.Attack(ref x, hits: FoolEffects.Int(ref x, 1));
         if (x.NeedsChoice) return;
+        if (x.R.Uses114Rules)
+        {
+            FoolChoices.Pick(ref x, Pile.Discard, Pile.Draw, false);
+            return;
+        }
         FoolEffects.Apply<EnergyNextTurnPower>(ref x, FoolEffects.Int(ref x, 2));
         if (!x.NeedsChoice) FoolEffects.Apply<DrawCardsNextTurnPower>(ref x, FoolEffects.Int(ref x, 3));
     }
@@ -231,8 +237,16 @@ public sealed class WahChoKi : CardDef
     public override IReadOnlyList<string> VarNames => ["Block", "Damage", "Cards"];
     public override void OnPlay(ref Exec x)
     {
-        FoolEffects.Block(ref x);
-        if (!x.NeedsChoice) FoolEffects.Attack(ref x, 1);
+        if (x.R.Uses114Rules)
+        {
+            FoolEffects.Attack(ref x, 1);
+            if (!x.NeedsChoice) FoolEffects.Block(ref x);
+        }
+        else
+        {
+            FoolEffects.Block(ref x);
+            if (!x.NeedsChoice) FoolEffects.Attack(ref x, 1);
+        }
         if (!x.NeedsChoice) Kernel.Draw(ref x, FoolEffects.Var(ref x, 2), false);
     }
 }
@@ -274,10 +288,41 @@ public sealed class WahTouch : CardDef
 public sealed class Timber : CardDef
 {
     public override IReadOnlyList<string> VarNames => ["Damage", "OnKillDamage"];
+
     public override void OnPlay(ref Exec x)
     {
-        FoolEffects.Attack(ref x);
-        if (!x.NeedsChoice && x.CardKilledTarget) FoolEffects.Attack(ref x, 1, all: true);
+        if (!x.R.Uses114Rules)
+        {
+            FoolEffects.Attack(ref x);
+            if (!x.NeedsChoice && x.CardKilledTarget) FoolEffects.Attack(ref x, 1, all: true);
+            return;
+        }
+
+        // Game 0.114.0 Timber resolves both damage calls in the same attack context.
+        x.AttackUnblockedHits = 0;
+        BeforeAttackHook before = new() { Attacker = Limits.PlayerOwner, Props = ValueProps.Move };
+        HookDispatch.Dispatch(ref x, ref before, gatedByEnding: true);
+        if (x.NeedsChoice) return;
+
+        Kernel.BeginAttack(ref x, ValueProps.Move, hasCardSource: true);
+        Kernel.Damage(ref x, [x.Target], FoolEffects.Var(ref x, 0), ValueProps.Move,
+            Limits.PlayerOwner, hasCardSource: true, x.Card);
+        if (x.NeedsChoice) return;
+        if (x.LastDamageKills > 0)
+        {
+            Span<byte> targets = stackalloc byte[Limits.Enemies];
+            int count = 0;
+            for (int i = 0; i < x.B.RosterCount; i++)
+            {
+                byte enemy = Kernel.EnemyOwner(x.B.Roster[i]);
+                if (Kernel.IsHittable(x.B, enemy)) targets[count++] = enemy;
+            }
+
+            Kernel.Damage(ref x, targets[..count], FoolEffects.Var(ref x, 1), ValueProps.Move,
+                Limits.PlayerOwner, hasCardSource: true, x.Card);
+            if (x.NeedsChoice) return;
+        }
+        Kernel.EndAttackContext(ref x, Limits.PlayerOwner);
     }
 }
 
@@ -324,12 +369,13 @@ public sealed class Rummage : CardDef
 public sealed class Vitriol : CardDef
 {
     public override IReadOnlyList<string> VarNames => ["WeakPower"];
+    public override IReadOnlyList<string> VarNames114 => ["WeakPower", "Cards"];
     public override IReadOnlyList<(string CardId, int Upgrade)> GeneratedCards => [("SADNESS", 0)];
     public override IReadOnlyList<string> AppliedPowers => ["WEAK_POWER"];
     public override void OnPlay(ref Exec x)
     {
         FoolEffects.Apply<WeakPower>(ref x, FoolEffects.Int(ref x, 0), true);
-        if (!x.NeedsChoice) FoolEffects.Generate<Sadness>(ref x, 1);
+        if (!x.NeedsChoice) FoolEffects.Generate<Sadness>(ref x, x.R.Uses114Rules ? FoolEffects.Int(ref x, 1) : 1);
     }
 }
 
@@ -481,6 +527,7 @@ public sealed class SongPath : CardDef
 public sealed class Tune : CardDef
 {
     public override IReadOnlyList<string> VarNames => ["Energy"];
+    public override IReadOnlyList<string> VarNames114 => ["Cards"];
     public override IReadOnlyList<string> AppliedPowers => ["TUNE_POWER"];
     public override void OnPlay(ref Exec x)
     {

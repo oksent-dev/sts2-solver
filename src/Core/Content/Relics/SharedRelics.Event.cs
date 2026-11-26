@@ -148,23 +148,7 @@ public sealed class MrStruggles : RelicDef
 /// <c>StatefulRelicState.Current</c>).
 /// </summary>
 [ContentId("FAKE_HAPPY_FLOWER")]
-public sealed class FakeHappyFlower : RelicDef
-{
-    public override bool HasCombatState => true;
-
-    // FakeHappyFlower.cs: EnergyVar(1), DynamicVar("Turns", 5m).
-    public override IReadOnlyList<string> VarNames => ["Energy", "Turns"];
-
-    public override void AfterSideTurnStart(ref Exec x, Listener self, Side side)
-    {
-        if (side != Side.Player || Kernel.IsOverOrEnding(x.B))
-            return;
-        ref RelicState relic = ref x.B.RelicState(x.R, self.Index);
-        relic.Counter = (relic.Counter + 1) % (int)x.R.RelicVar(Id, 1);
-        if (relic.Counter == 0)
-            Kernel.GainEnergy(ref x, x.R.RelicVar(Id, 0));
-    }
-}
+public sealed class FakeHappyFlower : HappyFlowerRelic;
 
 /// <summary>
 /// <c>FakeVenerableTeaSet</c>: <c>AfterEnergyReset</c> grants Energy once while the pending flag is

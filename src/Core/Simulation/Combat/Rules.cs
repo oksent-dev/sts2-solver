@@ -303,7 +303,7 @@ public sealed class Rules
     /// Number of constructor inputs that form the serialized schema. The K0 codec contract checks
     /// this against the writer's field count and mutates each field to prove it reaches the bytes.
     /// </summary>
-    public const int SchemaFieldCount = 31;
+    public const int SchemaFieldCount = 32;
 
     private readonly CardStats?[][] _cards;
     private readonly decimal[][] _powerVars;
@@ -347,7 +347,8 @@ public sealed class Rules
         bool hasPaelsLegion,
         bool furCoatSpawnHpOne,
         bool hasHistoryCourse,
-        int totalFloor = 0, DominionRules dominion = default, CombatMode mode = CombatMode.Standard)
+        int totalFloor = 0, DominionRules dominion = default, CombatMode mode = CombatMode.Standard,
+        bool uses114Rules = false)
     {
         _cards = cards;
         // Show Off can retain a card reference even in a root with no arrows or melodies.
@@ -400,6 +401,7 @@ public sealed class Rules
         TotalFloor = totalFloor;
         Dominion = dominion;
         Mode = mode;
+        Uses114Rules = uses114Rules;
     }
 
     public int BaseMaxEnergy { get; }
@@ -511,6 +513,8 @@ public sealed class Rules
     public DominionRules Dominion { get; }
     public CombatMode Mode { get; }
 
+    public bool Uses114Rules { get; }
+
     /// <summary>Native <c>CharacterModel.BaseOrbSlotCount</c>: a channel adds the first slot when both are zero.</summary>
     public int BaseOrbSlotCount { get; }
 
@@ -533,7 +537,7 @@ public sealed class Rules
     /// Shuffle sort rank. Card ids are assigned in ordinal order of native ids, and all cards
     /// share one model category, so the id itself is the native <c>ModelId</c> order.
     /// </summary>
-    public int CardSortRank(ushort id) => id;
+    public int CardSortRank(ushort id) => Uses114Rules ? Registry.CardSortRank(id) : id;
 
     public CardStats Card(ushort id, int upgrade)
     {
@@ -669,6 +673,7 @@ public sealed class RulesDraft
     public int TotalFloor { get; set; }
     public DominionRules Dominion { get; set; }
     public CombatMode Mode { get; set; }
+    public bool Uses114Rules { get; set; }
 
     public void SetCard(ushort id, int upgrade, CardStats stats)
     {
@@ -764,7 +769,7 @@ public sealed class RulesDraft
             HasEncounter, EncounterSlots, RootEnemyCount, BaseMaxEnergy, PlayerSlotIndex, BaseOrbSlotCount,
             RootSwordSageAmount, UnsettlingLampRelicId, HasIdentityContent, HasShuffleOrderEnchantment,
             HasBeforeFlushEnchantment, HasTheftContent, HasDecimalCardVars, HasInfiniteHpDisplayMonster,
-            HasPaelsLegion, FurCoatSpawnHpOne, HasHistoryCourse, TotalFloor, Dominion, Mode);
+            HasPaelsLegion, FurCoatSpawnHpOne, HasHistoryCourse, TotalFloor, Dominion, Mode, Uses114Rules);
     }
 
     private static bool SameStats(CardStats left, CardStats right)

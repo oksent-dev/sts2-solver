@@ -220,7 +220,7 @@ internal static class ScoreCompiler
             hasDebuffVar |= IsDebuffDynamicVar(entry.Key);
         }
 
-        IReadOnlyList<string> names = def.VarNames;
+        IReadOnlyList<string> names = def.VarNames114;
         return new CardScore
         {
             BaseDamage = DynamicVarBaseValue(card.DynamicVars, "Damage"),
@@ -353,6 +353,9 @@ internal static class ScoreCompiler
         for (ushort id = 0; id < Registry.PowerCount; id++)
         {
             PowerDef def = Registry.Power(id);
+            // The slot remains in the Core registry to replay v0.113 combat captures.
+            if (def.NativeId == "FREE_CARD_POWER")
+                continue;
             PowerModel model = RulesCompiler.CanonicalPowerModels.TryGetValue(def.NativeId,
                 out PowerModel? canonical)
                 ? canonical

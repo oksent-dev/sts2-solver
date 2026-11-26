@@ -15,7 +15,14 @@ public sealed class HardToKillPower : PowerDef
     public override PowerStackType StackType => PowerStackType.Counter;
 
     public override decimal ModifyDamageCap(ref Exec x, Listener self, in DamageContext damage)
-        => damage.Target == self.Owner ? x.B.Powers[self.Index].Amount : decimal.MaxValue;
+        => !x.R.Uses114Rules && damage.Target == self.Owner
+            ? x.B.Powers[self.Index].Amount : decimal.MaxValue;
+
+    // Game 0.114.0 HardToKillPower caps HP loss after block is consumed.
+    public override decimal ModifyHpLostBeforeOstyLate(ref Exec x, Listener self, in HpLossContext loss,
+        decimal amount)
+        => x.R.Uses114Rules && loss.Target == self.Owner
+            ? Math.Min(amount, x.B.Powers[self.Index].Amount) : amount;
 }
 
 /// <summary>

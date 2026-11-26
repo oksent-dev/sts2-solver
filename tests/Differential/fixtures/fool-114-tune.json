@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "fool-114-tune",
+  "characterId": "FOOL",
+  "encounterId": "NIBBITS_NORMAL",
+  "seed": "FOOL114REGRESSION",
+  "enemyCurrentHp": 200,
+  "initialPlayerEnergy": 15,
+  "clearPlayerPiles": true,
+  "cards": [
+    {
+      "cardId": "TUNE",
+      "pile": "Hand",
+      "upgradeLevels": 1
+    },
+    {
+      "cardId": "KI_REST",
+      "pile": "Hand"
+    },
+    {
+      "cardId": "STRIKE_FOOL",
+      "pile": "Hand"
+    },
+    {
+      "cardId": "DEFEND_FOOL",
+      "pile": "Hand"
+    }
+  ]
+}

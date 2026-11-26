@@ -90,9 +90,9 @@ Battle battle = BattleImporter.Import(combatState, player, rules, options);
 
 已知敌人的静态参数与初始 AI 寄存器由 `NativeAccess.MonsterInt` 读取。召唤物在一个私有的临时 `CombatState` 里通过 `ToMutable` + `SetUpForCombat` 创建，所以它的状态机、初始节点和静态值不依赖根上的同类型敌人。召唤闭包保持原生的 BFS 顺序。
 
-### 4.1 31 个字段
+### 4.1 规则字段
 
-`Rules` 有 31 个构造字段，编码时全部写入（`RulesCodec`）：
+`RulesCodec` 按下表顺序写入规则。v0.114.0 写入 32 个字段，冻结的旧版规则使用前 31 个字段。
 
 | # | 字段 | 实现 |
 | ---: | --- | --- |
@@ -127,6 +127,7 @@ Battle battle = BattleImporter.Import(combatState, player, rules, options);
 | 29 | `TotalFloor` | 根所在总楼层，用于领域数值 |
 | 30 | `Dominion` | 恐惧领域类型、能力 id 与原生数值 |
 | 31 | `Mode` | 标准、恐惧或极速模式，影响内容及怪物行为 |
+| 32 | `Uses114Rules` | 使用 v0.114.0 结算；旧版规则未保存此字段，解码时为 false |
 
 笔尖下标由共享遗物清单在创建时派生，取最后一个未熔化实例，不重复写入规则。
 
@@ -135,7 +136,7 @@ Battle battle = BattleImporter.Import(combatState, player, rules, options);
 `Card.PlaysRecordRisk` 与 `Rules.PowerDeathHistoryRisk` 不是游戏数据，而是原引擎 `CardOnPlayMirrors.ResolveDispatchKind`、`AfterDeathMirrors.ResolveDispatchKind` 的镜像覆盖率。本仓库不重写这套推断逻辑，而是把结果冻结为 `src/Import/Combat/MirrorRiskTables.cs`：
 
 - 导出源：CombatSolver `src/Flash/Bridge/FlashRulesCompiler.cs` 的同一查询，源提交 `a62f1850`；导出钩子在 CombatSolver `flash/m0` 的 `91641ff0`（环境变量 `M2A3_RULES_TABLES_DUMP`）。
-- 当前表保存 0.113.1 的 717 个卡牌、317 个 Power 的明确风险值，覆盖求解器注册的全部 669 张卡牌和 276 种 Power。原生另有 7 张卡牌、5 种 Power 未注册且没有风险值，遇到它们仍显式拒绝。
+- 当前表保存 v0.114.0 的 719 个卡牌、318 个 Power 的明确风险值。其余 6 张卡与 3 种 Power 属于多人内容。旧版冻结规则保留 Rapid Shot 与 Free Card Power 的内部 id。
 - 当前内核直接结算的内容也在同一张表中给出值；运行时不按游戏版本、类型命名空间或例外名单覆盖。
 - 表里没有的 id 以 `missing-mirror-risk` 显式拒绝，不默认为 false。
 - `--rules-table-check` 检查所有已注册内容都有值、表中所有 id 都存在于当前 `ModelDb.All`，并列出尚未映射的原生内容。

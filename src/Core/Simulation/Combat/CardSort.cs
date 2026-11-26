@@ -52,8 +52,9 @@ public static class CardSort
         // Only the first two variables can differ from the canonical row. The remaining
         // variables are identical for two cards with the same ID and upgrade level.
         var def = Registry.Card(left.Id);
-        int first = def.FirstMutableVarInSort;
-        for (int step = 0; step < def.MutableVarCount; step++)
+        int first = rules.Uses114Rules ? def.FirstMutableVarInSort114 : def.FirstMutableVarInSort;
+        int count = rules.Uses114Rules ? def.MutableVarCount114 : def.MutableVarCount;
+        for (int step = 0; step < count; step++)
         {
             int variable = step == 0 ? first : 1 - first;
             rank = DecimalVars.Delta(battle, left, variable).CompareTo(

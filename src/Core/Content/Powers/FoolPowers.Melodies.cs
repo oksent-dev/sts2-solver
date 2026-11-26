@@ -32,7 +32,7 @@ public sealed class StretchPower : FoolBuff
             return 0;
         // Native records gaveBonusBlock here, even when the final block amount becomes zero.
         power.AmountOnTurnStart = -Math.Abs(power.AmountOnTurnStart);
-        return power.Amount;
+        return x.R.Uses114Rules ? power.Aux1 : power.Amount;
     }
 
     private static bool GainsBlock(Rules rules, in Card card)
@@ -176,9 +176,33 @@ public sealed class TunePower : FoolBuff
     public override IReadOnlyList<string> AppliedPowers => ["FREE_CARD_POWER"];
     public override void EndTurnRegular(ref Exec x, Listener self, Side side, bool participates)
     {
-        if (side != Side.Enemy && self.Owner == Limits.PlayerOwner && Kernel.PlayedMelody(x.B, CardTag.Ki))
+        if (!x.R.Uses114Rules && side != Side.Enemy && self.Owner == Limits.PlayerOwner
+            && Kernel.PlayedMelody(x.B, CardTag.Ki))
             Kernel.ApplyPower(ref x, self.Owner, Registry.PowerId<FreeCardPower>(),
                 x.B.Powers[self.Index].Amount, self.Owner);
+    }
+
+    public override void AfterCardPlayed(ref Exec x, Listener self, in CardPlayInfo play)
+    {
+        if (!x.R.Uses114Rules || self.Owner != Limits.PlayerOwner || !Kernel.FirstMelodyPlay(ref x, CardTag.Ki))
+            return;
+        Span<int> candidates = stackalloc int[x.B.HandCount];
+        int count = 0;
+        for (int i = 0; i < x.B.HandCount; i++)
+        {
+            ref readonly Card card = ref x.B.Cards[i];
+            if (card.Upgrade < x.R.Card(card.Id, card.Upgrade).MaxUpgradeLevel)
+                candidates[count++] = i;
+        }
+        var rng = x.B.RngStream(RngStream.CombatCardSelection).CreateShuffleRng();
+        for (int i = count - 1; i > 0; i--)
+        {
+            int pick = rng.NextInt(i + 1);
+            (candidates[i], candidates[pick]) = (candidates[pick], candidates[i]);
+        }
+        int amount = Math.Min(count, x.B.Powers[self.Index].Amount);
+        for (int i = 0; i < amount; i++)
+            Kernel.UpgradeCard(x.R, ref x.B.Cards[candidates[i]]);
     }
 }
 

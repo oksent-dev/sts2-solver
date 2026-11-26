@@ -88,6 +88,7 @@ CheckRng();
 CheckGrowthRewards();
 Rules rules = SliceRules();
 CheckVersion113State(rules);
+GameVersion114Checks.Run();
 SearchChecks.Check();
 IncumbentAndLoopChecks.Check(rules);
 GoldHookChecks.Check();

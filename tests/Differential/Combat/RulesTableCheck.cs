@@ -26,13 +26,17 @@ internal static class RulesTableCheck
         List<string> registryMissing = [];
         for (ushort id = 0; id < Registry.CardCount; id++)
         {
-            if (!tableCards.Contains(Registry.Card(id).NativeId))
-                registryMissing.Add("card:" + Registry.Card(id).NativeId);
+            string nativeId = Registry.Card(id).NativeId;
+            // Rapid Shot remains executable for the frozen 0.113 combat captures.
+            if (nativeId != "RAPID_SHOT" && !tableCards.Contains(nativeId))
+                registryMissing.Add("card:" + nativeId);
         }
         for (ushort id = 0; id < Registry.PowerCount; id++)
         {
-            if (!tablePowers.Contains(Registry.Power(id).NativeId))
-                registryMissing.Add("power:" + Registry.Power(id).NativeId);
+            string nativeId = Registry.Power(id).NativeId;
+            // Tune's previous power remains executable for the 0.113 captures.
+            if (nativeId != "FREE_CARD_POWER" && !tablePowers.Contains(nativeId))
+                registryMissing.Add("power:" + nativeId);
         }
 
         HashSet<string> supportedCards = [.. Enumerable.Range(0, Registry.CardCount)

@@ -135,8 +135,11 @@ public sealed class TheSun : CardDef
     {
         Kernel.Draw(ref x, FoolEffects.Var(ref x, 0), false);
         if (!x.NeedsChoice) Kernel.GainEnergy(ref x, FoolEffects.Var(ref x, 1));
-        if (!x.NeedsChoice) Kernel.AddGeneratedCard(ref x,
-            Kernel.CreateCard(x.R, Registry.CardId<Status.Soot>()), Pile.Discard);
+        int count = x.R.Uses114Rules ? 2 : 1;
+        for (int i = 0; i < count && !x.NeedsChoice; i++)
+            Kernel.AddGeneratedCard(ref x, Kernel.CreateCard(x.R, Registry.CardId<Status.Soot>()),
+                x.R.Uses114Rules ? Pile.Draw : Pile.Discard,
+                x.R.Uses114Rules ? PilePosition.Random : PilePosition.Bottom);
     }
 }
 
@@ -215,9 +218,9 @@ public sealed class TheFool : CardDef
             for (int i = 0; i < x.B.HandCount; i++)
                 if (!Kernel.HasKeyword(x.B, x.B.Cards[i], Keywords.Unplayable))
                 { cards[count] = x.B.Cards[i]; order[count++] = i; }
-            // Both native shuffles consume a parent RNG draw, including an empty candidate list.
+            // The native shuffle consumes a parent RNG draw, including an empty candidate list.
             int pick = Shuffle(ref x, cards[..count], order[..count]);
-            if (pick < 0)
+            if (pick < 0 && !x.R.Uses114Rules)
             {
                 count = x.B.HandCount;
                 for (int i = 0; i < count; i++) { cards[i] = x.B.Cards[i]; order[i] = i; }
@@ -266,8 +269,9 @@ public sealed class TheHierophant : CardDef
             RngStream.CombatCardGeneration, cards);
         for (int i = 0; i < count && !x.NeedsChoice; i++)
         {
-            Kernel.AddEnergyCostModifier(ref cards[i], -1, CostType.Relative,
-                CostExpiration.EndOfTurnOrWhenPlayed, false);
+            if (!x.R.Uses114Rules)
+                Kernel.AddEnergyCostModifier(ref cards[i], -1, CostType.Relative,
+                    CostExpiration.EndOfTurnOrWhenPlayed, false);
             Kernel.AddGeneratedCard(ref x, cards[i], Pile.Hand);
         }
     }

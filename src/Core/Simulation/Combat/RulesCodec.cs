@@ -13,7 +13,8 @@ public static class RulesCodec
     internal const uint Magic = 0x454C5552; // "RULE"
 
     /// <summary>Matches <see cref="Rules.SchemaFieldCount"/>; the K0 contract checks both.</summary>
-    internal const int EncodedFieldCount = 31;
+    internal const int EncodedFieldCount = 32;
+    private const int LegacyFieldCount = 31;
 
     public static byte[] Encode(Rules rules)
     {
@@ -21,7 +22,7 @@ public static class RulesCodec
         {
             writer.Write(Magic);
             writer.Write(Codec.FormatVersion);
-            writer.Write(EncodedFieldCount);
+            writer.Write(rules.Uses114Rules ? EncodedFieldCount : LegacyFieldCount);
 
             // 1: cards[id][upgrade]
             writer.Write(rules.CardTable.Length);
@@ -116,6 +117,8 @@ public static class RulesCodec
             writer.Write(rules.Dominion.SpawnPower);
             writer.Write(rules.Dominion.SpawnAmount);
             writer.Write((byte)rules.Mode);
+            if (rules.Uses114Rules)
+                writer.Write(rules.Uses114Rules);
         });
     }
 
@@ -128,7 +131,7 @@ public static class RulesCodec
             if (version != Codec.FormatVersion)
                 throw new InvalidDataException($"Rules 格式版本 {version} 不受支持（当前 {Codec.FormatVersion}）。");
             int fields = reader.ReadInt32();
-            if (fields != EncodedFieldCount || fields != Rules.SchemaFieldCount)
+            if (fields is not (LegacyFieldCount or EncodedFieldCount))
                 throw new InvalidDataException(
                     $"Rules 字段数 {fields} 与编解码合同 {EncodedFieldCount}/{Rules.SchemaFieldCount} 不符。");
 
@@ -235,7 +238,8 @@ public static class RulesCodec
                 unsettlingLampRelicId, hasIdentityContent, hasShuffleOrderEnchantment,
                 hasBeforeFlushEnchantment, hasTheftContent, hasDecimalCardVars,
                 hasInfiniteHpDisplayMonster, hasPaelsLegion, furCoatSpawnHpOne,
-                hasHistoryCourse, totalFloor, dominion, mode);
+                hasHistoryCourse, totalFloor, dominion, mode,
+                uses114Rules: fields == EncodedFieldCount && Codec.ReadBool(reader));
         });
 
     private static void WriteCardStats(BinaryWriter writer, CardStats stats)

@@ -48,7 +48,8 @@ public sealed class KiVersePower : FoolBuff
 {
     public override int ModifyCardPlayCount(ref Exec x, Listener self, in Card card, byte target, int playCount)
         => self.Owner == Limits.PlayerOwner
-            && (x.R.Card(card.Id, card.Upgrade).Tags & (CardTag.Wah | CardTag.Cho | CardTag.Ki)) != 0
+            && (x.R.Card(card.Id, card.Upgrade).Tags & (CardTag.Wah | CardTag.Cho
+                | (x.R.Uses114Rules ? CardTag.None : CardTag.Ki))) != 0
                 ? playCount + 1 : playCount;
     public override void AfterModifyingCardPlayCount(ref Exec x, Listener self, in Card card)
         => Kernel.ModifyPowerAmount(ref x.B, self.Owner, Id, x.B.Powers[self.Index].Amount - 1);

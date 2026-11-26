@@ -4,14 +4,14 @@
 
 **中文** | [English](README.en.md)
 
-[![STS2 v0.111.1 / v0.113.1](https://img.shields.io/badge/%E6%B8%B8%E6%88%8F%E7%89%88%E6%9C%AC-v0.111.1%20%2F%20v0.113.1-8B0000)](#)
-[![RitsuLib 0.6.11+](https://img.shields.io/badge/RitsuLib-0.6.11%2B-6A5ACD)](#)
+[![STS2 v0.114.0](https://img.shields.io/badge/%E6%B8%B8%E6%88%8F%E7%89%88%E6%9C%AC-v0.114.0-8B0000)](#)
+[![RitsuLib 0.6.16+](https://img.shields.io/badge/RitsuLib-0.6.16%2B-6A5ACD)](#)
 [![License: MIT](https://img.shields.io/github/license/rank-Yu/sts2-solver?color=green)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/rank-Yu/sts2-solver?style=flat&logo=github)](https://github.com/rank-Yu/sts2-solver/stargazers)
 
 </div>
 
-尖塔求解是一款《杀戮尖塔 2》的单人战斗求解 Mod，支持正式版 v0.111.1 和测试版 v0.113.1。正式版支持五个角色的标准模式；测试版支持六个角色（包括愚者）及标准、恐惧和极速模式。进入战斗后，它读取当前局面和真实的随机数状态，搜索整场战斗的出牌世界线，并在游戏中自动出牌、用药。
+尖塔求解是一款《杀戮尖塔 2》的单人战斗求解 Mod，适配 `public-beta` 测试版 v0.114.0，覆盖六个角色（包括愚者）及标准、恐惧和极速模式。进入战斗后，它读取当前局面和真实的随机数状态，搜索整场战斗的出牌世界线，并在游戏中自动出牌、用药。
 
 《杀戮尖塔 2》里退出重进会从头重打这场战斗，战斗内的随机结果是确定的，也就是 SL（Save & Load）玩法。求解器正是靠这一点预测每一步。出牌、用药都走游戏自己的操作入口。
 
@@ -59,9 +59,11 @@ CombatSolver 赢下的 102 场，本 Mod 全部赢下，并额外赢下 1 场。
 
 ## 安装
 
-1. 游戏可使用正式版 v0.111.1（Steam 测试版选项为“无”）或 `public-beta` 测试版 v0.113.1。
-2. 在 Steam 创意工坊订阅尖塔求解，Steam 会提示同时订阅前置 Mod RitsuLib。同一个订阅支持两个游戏分支，启动时自动加载对应版本。
-3. 启动游戏。第一次加载 Mod 时游戏会弹窗确认，同意后重启游戏即可。
+1. 在 Steam 库中打开《杀戮尖塔 2》的属性，在游戏版本与测试版中选择 `public-beta`。本安装包适配 v0.114.0。
+2. 安装[兼容 v0.114.0 的 RitsuLib 0.6.16 或更新版本](https://github.com/BAKAOLC/STS2-RitsuLib/releases/tag/v0.6.16)，将本分支的 `Sts2Solver` 文件夹解压到游戏的 `mods` 目录。已订阅原版创意工坊 Mod 时，请先取消订阅，避免加载重复的 Mod。
+3. 启动游戏。若游戏询问是否启用 Mod，请同意后重启。
+
+从源码构建时，把 `src/Mod/local.props.example` 复制为 `src/Mod/local.props` 并设置游戏与 RitsuLib 路径。使用 `global.json` 指定的 .NET 9 SDK 运行 `dotnet build src/Mod -c Release`，产物位于 `artifacts/mod/Sts2Solver`。
 
 ## 使用
 

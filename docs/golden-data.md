@@ -52,15 +52,15 @@ RULE 是内容规则表；根清单由 BATL 携带。SREQ 解码先绑定第一�
 ## 4. `RULE`：Rules
 
 ```text
-u32 magic="RULE" | u16 version=16 | i32 fieldCount=31 | 31 个字段，按固定顺序
+u32 magic="RULE" | u16 version=16 | i32 fieldCount | 字段按固定顺序
 ```
 
-魔数常量是 `0x454C5552`（`RULE`）。31 个字段的含义和顺序见 [原生导入](import.md#41-31-个字段)。
+魔数常量是 `0x454C5552`（`RULE`）。字段的含义和顺序见 [原生导入](import.md#41-规则字段)。
 
 - 卡牌数组按内部 Id 保存每个升级等级的 `CardStats`；Power、遗物变量按内部 Id 保存 `decimal` 数组；药水、怪物以“存在位 + 完整值”保存。
-- 生成规则与卡池按键排序。`fieldCount` 必须同时等于 `Rules.SchemaFieldCount` 与 `RulesCodec.EncodedFieldCount`。
+- 生成规则与卡池按键排序。v0.114.0 规则的 `fieldCount` 为 32，最后一个字段记录结算版本。旧版规则的 `fieldCount` 为 31。
 - `decimal` 写成 4 个 `int`（`decimal.GetBits`），保留 scale 和精确值；字符串用 UTF-8 字节长度做前缀。
-- K0 合同对 31 个字段逐个变异，任何一个字段没写进字节都会失败；`decode → encode` 必须字节相同。
+- K0 合同对 32 个字段逐个变异，并检查两个版本的 `decode → encode` 字节相同。
 
 ## 5. `GOLD`：模拟回归文件
 

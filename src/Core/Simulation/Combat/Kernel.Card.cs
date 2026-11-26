@@ -245,6 +245,7 @@ public static partial class Kernel
         // play's completed scope so Vambrace's AfterCardPlayed still matches its triggering card.
         int outerLastSourceSerial = x.LastCardPowerSourceSerial;
         int outerPlayIdentity = x.PlayIdentity;
+        bool outerPlayGainedBlock = x.PlayGainedBlock;
         int outerLastPlayIdentity = x.LastPlayIdentity;
         // An inner play can pull queued cards out from under its caller. Only callers with
         // preceding Play cards can shift. Keep their identity until the inner play returns.
@@ -279,6 +280,7 @@ public static partial class Kernel
         }
         x.LastCardPowerSourceSerial = outerLastSourceSerial;
         x.PlayIdentity = outerPlayIdentity;
+        x.PlayGainedBlock = outerPlayGainedBlock;
         x.LastPlayIdentity = outerLastPlayIdentity;
     }
 
@@ -355,6 +357,7 @@ public static partial class Kernel
             x.CardDamageTotal = 0;
             x.CardKilledTarget = false;
             x.PlayIndex = index;
+            x.PlayGainedBlock = false;
             // Native CardPlay.Card is the live CardModel: a replay's BeforeCardPlayed sees what the
             // previous play index changed on it (Glam disables itself in AfterCardPlayed, so a Juggling
             // clone made at the replay's start copies the disabled enchantment).

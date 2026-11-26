@@ -77,6 +77,15 @@ dotnet artifacts/bin/Differential/release/Differential.dll --native-effect-check
 dotnet artifacts/bin/Differential/release/Differential.dll --native-effect-check tests/Differential/fixtures/thumbscrew-x2.json play:0:255 end
 ```
 
+## v0.114.0 愚者卡牌
+
+以下用例逐步核对箭刺、双发、成长、乐观、花开及调音结算：
+
+```bash
+dotnet artifacts/bin/Differential/release/Differential.dll --native-effect-check tests/Differential/fixtures/fool-114-card-reworks.json play:0:2 play:0:2 play:0:255 play:2:255 play:1:255:1
+dotnet artifacts/bin/Differential/release/Differential.dll --native-effect-check tests/Differential/fixtures/fool-114-tune.json play:0:255 play:0:255 play:0:2 play:0:255
+```
+
 ## 伸展与遗物回归
 
 v0.113.1 的伸展同时识别牌本身与灵巧附魔提供的格挡；出牌结束时只消耗本次出牌开始前的层数。定点对照覆盖无旋律牌组、Ki Hop、牌本体和附魔各获得格挡、重放以及格挡被压到零：

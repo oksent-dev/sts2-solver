@@ -51,9 +51,6 @@ internal sealed class BattleProjections(NativeHistory history, PrivateStateLedge
         bool privateStateClaimed = true;
         switch (power)
         {
-            case MythicFormPower mythic:
-                target.Aux0 = mythic.DynamicVars["Upgraded"].IntValue;
-                break;
             case EncorePower encore:
                 var encoreData = NativeAccess.PowerData<EncorePower.Data>(encore, "numberOfCardsPlayedSinceApplied");
                 if (encoreData.cardsBeingPlayed.Count != 0)
@@ -243,8 +240,8 @@ internal sealed class BattleProjections(NativeHistory history, PrivateStateLedge
             case BeltBuckle:
                 target.Counter = Stateful(relic).Current;
                 break;
-            case HappyFlower flower:
-                target.Counter = flower.TurnsSeen;
+            case HappyFlower or FakeHappyFlower:
+                (target.Counter, target.Aux) = Stateful(relic);
                 break;
             case JossPaper paper:
                 target.Counter = paper.CardsExhausted;
@@ -302,9 +299,6 @@ internal sealed class BattleProjections(NativeHistory history, PrivateStateLedge
                 target.Counter = tail.WasUsed ? 1 : 0;
                 break;
             case RedSkull:
-                target.Counter = Stateful(relic).Current;
-                break;
-            case FakeHappyFlower:
                 target.Counter = Stateful(relic).Current;
                 break;
             case MusicBox musicBox:
@@ -389,9 +383,9 @@ internal sealed class BattleProjections(NativeHistory history, PrivateStateLedge
             BeltBuckle buckle => (buckle._dexterityApplied ? 1 : 0, 0),
             BoneTea tea => (tea.CombatsLeft, 0),
             EmotionChip chip => CaptureEmotionChip(chip),
-            FakeHappyFlower flower => (flower.TurnsSeen, 0),
+            FakeHappyFlower flower => (flower.TurnsSeen, flower._grantEnergyThisTurn ? 1 : 0),
             FakeVenerableTeaSet tea => (tea.GainEnergyInNextCombat ? 1 : 0, 0),
-            HappyFlower flower => (flower.TurnsSeen, 0),
+            HappyFlower flower => (flower.TurnsSeen, flower._grantEnergyThisTurn ? 1 : 0),
             MiniRegent regent => (regent._usedThisTurn ? 1 : 0, 0),
             GalacticDust dust => (dust.StarsSpent, 0),
             PaelsEye eye => (eye._usedThisCombat ? 1 : 0, eye._wasOwnerPartOfLastPlayerTurn ? 1 : 0),

@@ -7,6 +7,9 @@ namespace Sts2Solver.Simulation.Combat;
 public sealed class ContentIdAttribute(string nativeId) : Attribute
 {
     public string NativeId { get; } = nativeId;
+
+    // New entries follow the frozen IDs used by earlier combat captures.
+    public bool Append { get; init; }
 }
 
 /// <summary>Native <c>ValueProp</c> flags.</summary>
@@ -500,6 +503,10 @@ public abstract class ContentDef
     // Cached once by Registry. Sorting must not allocate a fresh VarNames collection per comparison.
     internal byte MutableVarCount { get; set; }
     internal byte FirstMutableVarInSort { get; set; }
+    internal byte MutableVarCount114 { get; set; }
+    internal byte FirstMutableVarInSort114 { get; set; }
+
+    public virtual IReadOnlyList<string> VarNames114 => VarNames;
 
     /// <summary>
     /// Native card ids (with upgrade level) this content can put into combat. The rule compiler adds
@@ -1523,6 +1530,10 @@ public abstract class RelicDef : ListenerDef
     {
     }
 
+    public virtual void AfterPlayerTurnStartEarly(ref Exec x, Listener self)
+    {
+    }
+
     /// <summary>Native <c>AfterPlayerTurnStartLate</c>, the third pass over the same listeners.</summary>
     public virtual void AfterPlayerTurnStartLate(ref Exec x, Listener self)
     {
@@ -2056,6 +2067,8 @@ public static class Registry
     public static ushort ArtOfWarRelicId
         => Data.Value.RelicIds.TryGetValue("ART_OF_WAR", out ushort id) ? id : (ushort)0;
 
+    internal static int CardSortRank(ushort id) => Data.Value.CardSortRanks[id];
+
     public static bool TryPotion(string nativeId, out ushort id) => Data.Value.PotionIds.TryGetValue(nativeId, out id);
 
     public static bool TryMonster(string nativeId, out ushort id) => Data.Value.MonsterIds.TryGetValue(nativeId, out id);
@@ -2125,6 +2138,17 @@ public static class Registry
         EncounterDef[] Encounters, Dictionary<string, ushort> EncounterIds,
         Dictionary<Type, ContentDef> ByType)
     {
+        public int[] CardSortRanks { get; } = SortRanks(Cards);
+
+        private static int[] SortRanks(CardDef[] cards)
+        {
+            int[] ranks = new int[cards.Length];
+            int rank = 0;
+            foreach (CardDef card in cards.OrderBy(card => card.NativeId, StringComparer.Ordinal))
+                ranks[card.Id] = rank++;
+            return ranks;
+        }
+
         public HookMask AnyHooks { get; } = ByType.Values.Aggregate(HookMask.None, (mask, def) => mask | def.Hooks);
 
         public HookMaskExt AnyHooksExt { get; } = ByType.Values.Aggregate(HookMaskExt.None, (mask, def) => mask | def.HooksExt);
@@ -2177,23 +2201,27 @@ public static class Registry
         Type[] types, Dictionary<Type, ContentDef> byType, int maxCount)
         where T : ContentDef
     {
-        List<(string NativeId, Type Type)> found = [];
+        List<(string NativeId, Type Type, bool Append)> found = [];
         foreach (Type type in types)
         {
             if (!typeof(T).IsAssignableFrom(type) || type.IsAbstract)
                 continue;
             ContentIdAttribute attribute = type.GetCustomAttribute<ContentIdAttribute>()
                 ?? throw new InvalidOperationException($"Sts2Solver 定义 {type.FullName} 缺少 [ContentId]。");
-            found.Add((attribute.NativeId, type));
+            found.Add((attribute.NativeId, type, attribute.Append));
         }
-        found.Sort((left, right) => string.CompareOrdinal(left.NativeId, right.NativeId));
+        found.Sort((left, right) =>
+        {
+            int order = left.Append.CompareTo(right.Append);
+            return order != 0 ? order : string.CompareOrdinal(left.NativeId, right.NativeId);
+        });
         if (found.Count > maxCount)
             throw new CapacityException(typeof(T).Name, maxCount);
         T[] defs = new T[found.Count];
         Dictionary<string, ushort> ids = new(found.Count, StringComparer.Ordinal);
         for (int index = 0; index < found.Count; index++)
         {
-            (string nativeId, Type type) = found[index];
+            (string nativeId, Type type, _) = found[index];
             T def = (T)(Activator.CreateInstance(type)
                 ?? throw new InvalidOperationException($"无法创建 Sts2Solver 定义 {type.FullName}。"));
             def.NativeId = nativeId;
@@ -2202,6 +2230,10 @@ public static class Registry
             def.MutableVarCount = (byte)Math.Min(2, variableNames.Count);
             def.FirstMutableVarInSort = (byte)(variableNames.Count > 1
                 && string.CompareOrdinal(variableNames[0], variableNames[1]) > 0 ? 1 : 0);
+            IReadOnlyList<string> variableNames114 = def.VarNames114;
+            def.MutableVarCount114 = (byte)Math.Min(2, variableNames114.Count);
+            def.FirstMutableVarInSort114 = (byte)(variableNames114.Count > 1
+                && string.CompareOrdinal(variableNames114[0], variableNames114[1]) > 0 ? 1 : 0);
             def.Hooks = (HookMask)ComputeHooks<HookMask>(type);
             def.HooksExt = (HookMaskExt)ComputeHooks<HookMaskExt>(type);
             if (!ids.TryAdd(nativeId, (ushort)index))

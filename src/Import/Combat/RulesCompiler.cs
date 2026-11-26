@@ -125,6 +125,7 @@ public static partial class RulesCompiler
         RulesDraft builder = new()
         {
             // SimulatedCombatState captures Player.MaxEnergy, the un-hooked base value.
+            Uses114Rules = true,
             BaseMaxEnergy = player.MaxEnergy,
             BaseOrbSlotCount = player.Character.BaseOrbSlotCount,
             RootSwordSageAmount = player.Creature.GetPowerAmount<SwordSagePower>(),
@@ -447,10 +448,11 @@ public static partial class RulesCompiler
     {
         CardModel copy = CreateUpgradedCard(canonical, upgrade, player);
         CardDef def = Registry.Card(CardId(canonical));
-        decimal[] vars = new decimal[def.VarNames.Count];
+        IReadOnlyList<string> names = def.VarNames114;
+        decimal[] vars = new decimal[names.Count];
         for (int index = 0; index < vars.Length; index++)
         {
-            string name = def.VarNames[index];
+            string name = names[index];
             vars[index] = copy.DynamicVars.TryGetValue(name, out DynamicVar? variable)
                 ? variable.BaseValue
                 : throw new UnsupportedImportException(ImportReason.UnsupportedCard,
@@ -707,7 +709,7 @@ public static partial class RulesCompiler
             CardPools.OtherCharacterCards => player.UnlockState.CharacterCardPools
                 .Where(pool => player.UnlockState.CharacterCardPools.Count() <= 1 || pool != player.Character.CardPool)
                 .SelectMany(pool => pool.GetUnlockedCards(player.UnlockState, constraint)),
-            CardPools.CharacterShots => player.Character.CardPool
+            CardPools.CharacterShots => ModelDb.CardPool<FoolCardPool>()
                 .GetUnlockedCards(player.UnlockState, constraint)
                 .Where(static card => card.Tags.Contains(MegaCrit.Sts2.Core.Entities.Cards.CardTag.Shoot)),
             CardPools.Melodies or CardPools.Wah or CardPools.Cho or CardPools.Ki => player.UnlockState.CharacterCardPools

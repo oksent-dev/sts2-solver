@@ -64,6 +64,7 @@ public static partial class RulesCompiler
 
         RulesDraft builder = new()
         {
+            Uses114Rules = true,
             BaseMaxEnergy = player.MaxEnergy,
             BaseOrbSlotCount = player.Character.BaseOrbSlotCount,
             RootSwordSageAmount = PowerAmount(root, Limits.PlayerOwner, "SWORD_SAGE_POWER"),

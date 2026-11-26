@@ -81,7 +81,8 @@ public sealed class QuietusPower : FoolBuff
 {
     public override void AfterArrowShot(ref Exec x, Listener self, int arrow)
     {
-        if (self.Owner == Limits.PlayerOwner && arrow >= 0) x.B.Fool.Arrows[arrow].DestroyAfterImpaled = true;
+        if (!x.R.Uses114Rules && self.Owner == Limits.PlayerOwner && arrow >= 0)
+            x.B.Fool.Arrows[arrow].DestroyAfterImpaled = true;
     }
     public override void BeforeAttack(ref Exec x, Listener self, byte attacker, ValueProps props)
     {

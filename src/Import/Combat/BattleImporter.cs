@@ -745,13 +745,6 @@ public static partial class BattleImporter
         };
         if (def.UsesIdentityLedger)
             result.Private = Limits.UninitializedLedger;
-        if (card is MegaCrit.Sts2.Core.Models.Cards.TheShot shot)
-        {
-            decimal exhausted = shot._cardsExhaustedByFlorescence;
-            if (exhausted != decimal.Truncate(exhausted) || exhausted < 0 || exhausted > short.MaxValue)
-                throw new UnsupportedImportException(ImportReason.Unrepresentable, $"TheShot 花开计数 {exhausted}");
-            result.Private = (short)exhausted;
-        }
         if (dampenOriginalUpgrade >= byte.MaxValue)
             throw new UnsupportedImportException(ImportReason.Unrepresentable,
                 $"{card.Id.Entry} 压制前升级等级 {dampenOriginalUpgrade}");
@@ -849,7 +842,7 @@ public static partial class BattleImporter
             }
         }
 
-        IReadOnlyList<string> varNames = def.VarNames;
+        IReadOnlyList<string> varNames = rules.Uses114Rules ? def.VarNames114 : def.VarNames;
         if (varNames.Count > stats.Vars.Length)
             throw new UnsupportedImportException(ImportReason.RulesMismatch,
                 $"{card.Id.Entry} 定义变量数 {varNames.Count} 超过规则 {stats.Vars.Length}");

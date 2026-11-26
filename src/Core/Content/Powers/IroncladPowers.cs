@@ -438,7 +438,10 @@ public sealed class UnmovablePower : PowerDef
 
     // Aux0 = BlockCardsPlayedThisTurn at the start of the current card play.
     public override void BeforeCardPlayed(ref Exec x, Listener self, in CardPlayInfo play)
-        => x.B.Powers[self.Index].Aux0 = x.B.Counter(Counter.BlockCardsPlayedThisTurn);
+    {
+        if (!x.R.Uses114Rules)
+            x.B.Powers[self.Index].Aux0 = x.B.Counter(Counter.BlockCardsPlayedThisTurn);
+    }
 
     // The play is complete: the engine releases its per-CardPlay powered-block count at the same tail.
     public override void AfterCardPlayed(ref Exec x, Listener self, in CardPlayInfo play)
@@ -454,9 +457,15 @@ public sealed class UnmovablePower : PowerDef
         // A card source from another owner cannot occur in single-player combat, and non-card block
         // (relic, power) has no card play, so the engine's CardSource owner guard passes.
         ref Power power = ref x.B.Powers[self.Index];
-        int earlier = block.HasCardSource
-            ? power.Aux0
-            : x.B.Counter(Counter.BlockCardsPlayedThisTurn);
+        int earlier = x.B.Counter(Counter.BlockCardsPlayedThisTurn);
+        if (block.HasCardSource)
+        {
+            // Game 0.114.0 Unmovable excludes the current CardPlay from its distinct count.
+            if (x.R.Uses114Rules)
+                earlier -= x.PlayGainedBlock ? 1 : 0;
+            else
+                earlier = power.Aux0;
+        }
         return earlier < power.Amount ? 2m : 1m;
     }
 }

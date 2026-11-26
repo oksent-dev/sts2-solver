@@ -1,4 +1,4 @@
-// 对照游戏 0.113.0 (16ac0fe3) 的 BlossomShot、RainShot、Florescence 和 TheShot。
+// 对照游戏 0.113.0 (16ac0fe3) 与 0.114.0 (a7b9a9c0) 的同名 CardModel。
 using Sts2Solver.Simulation.Combat;
 using Sts2Solver.Content.Powers;
 namespace Sts2Solver.Content.Cards.Fool;
@@ -70,10 +70,12 @@ public sealed class RainShot : SingleArrowCard
 public sealed class TheShot : SingleArrowCard
 {
     public override IReadOnlyList<string> VarNames => ["CalculationBase", "ExtraDamage"];
+    public override IReadOnlyList<string> VarNames114 => ["Damage"];
     public override bool TryGetCalculatedDamage(ref Exec x, in Card self, byte target,
         bool selfInHand, out decimal damage)
     {
-        damage = CardEffects.Var(x.B, x.R, self, 0) + CardEffects.Var(x.B, x.R, self, 1) * self.Private;
+        damage = CardEffects.Var(x.B, x.R, self, 0);
+        if (!x.R.Uses114Rules) damage += CardEffects.Var(x.B, x.R, self, 1) * self.Private;
         return true;
     }
     public override void OnPlay(ref Exec x)
@@ -89,6 +91,20 @@ public sealed class Florescence : CardDef
     public override IReadOnlyList<(string CardId, int Upgrade)> GeneratedCards => [("THE_SHOT", 0), ("THE_SHOT", 1)];
     public override void OnPlay(ref Exec x)
     {
+        if (x.R.Uses114Rules)
+        {
+            Span<int> options = stackalloc int[x.B.HandCount];
+            for (int i = 0; i < options.Length; i++) options[i] = i;
+            Span<int> selected = stackalloc int[1];
+            if (Kernel.ChooseCards(ref x, ChoiceEffect.Transform, Pile.Hand, options, 1, selected, out int chosen)
+                && chosen > 0)
+            {
+                Card replacement = Kernel.CreateCard(x.R, Registry.CardId<TheShot>(), x.Card.Upgrade);
+                Kernel.ReplaceCard(ref x, Pile.Hand, selected[0], replacement);
+            }
+            return;
+        }
+
         int count = 0;
         for (int i = 0; i < x.B.CardCount; i++)
             if (Piles.PileOf(x.B, i, out _) != Pile.Exhaust

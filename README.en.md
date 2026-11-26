@@ -4,14 +4,14 @@
 
 [中文](README.md) | **English**
 
-[![STS2 v0.111.1 / v0.113.1](https://img.shields.io/badge/game-v0.111.1%20%2F%20v0.113.1-8B0000)](#)
-[![RitsuLib 0.6.11+](https://img.shields.io/badge/RitsuLib-0.6.11%2B-6A5ACD)](#)
+[![STS2 v0.114.0](https://img.shields.io/badge/game-v0.114.0-8B0000)](#)
+[![RitsuLib 0.6.16+](https://img.shields.io/badge/RitsuLib-0.6.16%2B-6A5ACD)](#)
 [![License: MIT](https://img.shields.io/github/license/rank-Yu/sts2-solver?color=green)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/rank-Yu/sts2-solver?style=flat&logo=github)](https://github.com/rank-Yu/sts2-solver/stargazers)
 
 </div>
 
-Spire Solver is a single-player combat solver Mod for Slay the Spire 2, supporting public v0.111.1 and public-beta v0.113.1. The public version supports five characters in Standard mode; the beta supports six characters, including the Fool, in Standard, Dread and Blitz. When a fight starts it reads the current combat and the real random-number state, searches the card-play line for the whole fight, and plays cards and potions in the game automatically.
+Spire Solver is a single-player combat solver Mod for Slay the Spire 2, targeting public-beta v0.114.0. It covers six characters, including the Fool, in Standard, Dread, and Blitz. When a fight starts it reads the current combat and the real random-number state, searches the card-play line for the whole fight, and plays cards and potions in the game automatically.
 
 In Slay the Spire 2, quitting and re-entering restarts the fight with the same random outcomes; this is the save-and-load (SL) trick, and the solver relies on it to predict each step. Cards and potions are played through the game's own actions.
 
@@ -59,9 +59,11 @@ Spire Solver searches faster in 118 of the 126 combats. Opening searches take 37
 
 ## Installation
 
-1. Use public v0.111.1 (choose “None” under Steam Properties → Betas) or `public-beta` v0.113.1.
-2. Subscribe to Spire Solver on the Steam Workshop; Steam offers to subscribe to the required RitsuLib Mod along with it. One subscription supports both game branches and loads the matching runtime automatically.
-3. Start the game. The first time it loads Mods it asks for confirmation; agree, then restart the game.
+1. In Steam, select `public-beta` under Slay the Spire 2 → Properties → Game Versions & Betas. This package targets v0.114.0.
+2. Install [RitsuLib 0.6.16 or later with v0.114.0 support](https://github.com/BAKAOLC/STS2-RitsuLib/releases/tag/v0.6.16). Extract the fork's `Sts2Solver` folder into the game's `mods` folder. If you subscribed to the upstream Workshop mod, unsubscribe to avoid loading two copies of the same mod.
+3. Start the game. If it prompts you to enable mods, accept and restart.
+
+To build from source, copy `src/Mod/local.props.example` to `src/Mod/local.props` and set the game and RitsuLib paths. Run `dotnet build src/Mod -c Release` with the .NET 9 SDK specified in `global.json`. The mod folder is generated at `artifacts/mod/Sts2Solver`.
 
 ## Usage
 

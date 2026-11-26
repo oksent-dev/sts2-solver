@@ -177,25 +177,43 @@ public sealed class CentennialPuzzle : RelicDef
 /// (<c>SimulatedCombatState.RelicTurnStart.TriggerRelicsAfterSideTurnStart</c>).
 /// Counter = turns seen in the current cycle.
 /// </summary>
-[ContentId("HAPPY_FLOWER")]
-public sealed class HappyFlower : RelicDef
+public abstract class HappyFlowerRelic : RelicDef
 {
     public override bool HasCombatState => true;
 
-    // HappyFlower.cs: EnergyVar(1), DynamicVar("Turns", 3m).
     public override IReadOnlyList<string> VarNames => ["Energy", "Turns"];
+
+    public override void BeforeSideTurnStart(ref Exec x, Listener self, Side side)
+    {
+        if (!x.R.Uses114Rules || side != Side.Player) return;
+        ref RelicState relic = ref x.B.RelicState(x.R, self.Index);
+        Advance(ref x, ref relic);
+        relic.Aux = relic.Counter == 0 ? 1 : 0;
+    }
+
+    public override void AfterPlayerTurnStartEarly(ref Exec x, Listener self)
+    {
+        ref RelicState relic = ref x.B.RelicState(x.R, self.Index);
+        if (relic.Aux == 0) return;
+        relic.Aux = 0;
+        Kernel.GainEnergy(ref x, x.R.RelicVar(Id, 0));
+    }
 
     public override void AfterSideTurnStart(ref Exec x, Listener self, Side side)
     {
-        if (side != Side.Player || Kernel.IsOverOrEnding(x.B))
-            return;
+        if (x.R.Uses114Rules || side != Side.Player || Kernel.IsOverOrEnding(x.B)) return;
         ref RelicState relic = ref x.B.RelicState(x.R, self.Index);
-        int turns = (int)x.R.RelicVar(Id, 1);
-        relic.Counter = (relic.Counter + 1) % turns;
+        Advance(ref x, ref relic);
         if (relic.Counter == 0)
             Kernel.GainEnergy(ref x, x.R.RelicVar(Id, 0));
     }
+
+    private void Advance(ref Exec x, ref RelicState relic)
+        => relic.Counter = (relic.Counter + 1) % (int)x.R.RelicVar(Id, 1);
 }
+
+[ContentId("HAPPY_FLOWER")]
+public sealed class HappyFlower : HappyFlowerRelic;
 
 /// <summary>
 /// <c>Pendulum</c>: <c>BeforeHandDraw</c> advances its cycle, and <c>ModifyHandDraw</c> adds its

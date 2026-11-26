@@ -44,13 +44,13 @@ internal sealed partial class Scorer
                 int hits = Registry.Card(card.Id).NativeId switch
                 {
                     "REPEAT_SHOT" => energy,
-                    "RAPID_SHOT" => (int)Var(battle, card, stats, 1),
+                    "RAPID_SHOT" or "TWIN_SHOT" => (int)Var(battle, card, stats, 1),
                     "MELODIC_SHOT" => (int)(Var(battle, card, stats, 1)
                         + Var(battle, card, stats, 2) * Kernel.MelodiesThisTurn(battle)),
                     _ => 1,
                 };
                 int damage = (int)Var(battle, card, stats, 0);
-                if (Registry.Card(card.Id).NativeId == "THE_SHOT")
+                if (!Rules.Uses114Rules && Registry.Card(card.Id).NativeId == "THE_SHOT")
                     damage += (int)Var(battle, card, stats, 1) * card.Private;
                 bestShot = Math.Max(bestShot, damage * hits);
                 canImpale |= hits > 0;
@@ -87,7 +87,7 @@ internal sealed partial class Scorer
                 return CardAccess(window.Draws(battle, amount) * context.AverageCardValue);
             case StrategicKind.Lullaby when power.Aux0 == 0 && window.CanComplete:
                 return new(0, (int)Math.Clamp(openBlockableDamage, 0, amount), 0, 0, 0);
-            case StrategicKind.Tune when window.CanFinishWithKi:
+            case StrategicKind.Tune when !Rules.Uses114Rules && window.CanFinishWithKi:
                 return Resource(TuneEnergySavings(battle, amount, ref handDraw) * Math.Max(3, context.AverageCardValue));
             default:
                 return default;

@@ -11,7 +11,7 @@ public static class RulesCodecContract
 {
     public static void Run()
     {
-        if (Rules.SchemaFieldCount != 31 || RulesCodec.EncodedFieldCount != 31)
+        if (Rules.SchemaFieldCount != 32 || RulesCodec.EncodedFieldCount != 32)
             throw new InvalidOperationException(
                 $"Rules K0 字段数不一致：owner={Rules.SchemaFieldCount} codec={RulesCodec.EncodedFieldCount}。");
         Spec spec = Spec.Create();
@@ -67,6 +67,14 @@ public static class RulesCodecContract
         Field("dominion.power", value => value.Dominion = value.Dominion with { SpawnPower = 8 });
         Field("dominion.amount", value => value.Dominion = value.Dominion with { SpawnAmount = 9 });
         Field("mode", value => value.Mode = CombatMode.Blitz);
+        Field("uses114Rules", value => value.Uses114Rules = false);
+        if (!decoded.Uses114Rules)
+            throw new InvalidOperationException("Rules K0 缺少 0.114 规则标记。");
+        spec.Uses114Rules = false;
+        byte[] legacyBytes = RulesCodec.Encode(spec.Build());
+        Rules legacy = RulesCodec.Decode(legacyBytes);
+        if (legacy.Uses114Rules || !legacyBytes.AsSpan().SequenceEqual(RulesCodec.Encode(legacy)))
+            throw new InvalidOperationException("Rules K0 旧版规则往返失败。");
 
         // Bound the size of the contract artifact: every table is a handful of entries.
         if (baselineBytes.Length > 1 << 20)
@@ -128,6 +136,7 @@ public static class RulesCodecContract
         public int TotalFloor = 17;
         public DominionRules Dominion = new(DominionKind.TestSubject, 4, 3);
         public CombatMode Mode = CombatMode.Dread;
+        public bool Uses114Rules = true;
 
         public static Spec Create() => new();
 
@@ -199,7 +208,7 @@ public static class RulesCodecContract
                 BaseOrbSlotCount, RootSwordSageAmount, UnsettlingLampRelicId, HasIdentityContent,
                 HasShuffleOrderEnchantment, HasBeforeFlushEnchantment, HasTheftContent,
                 HasDecimalCardVars, HasInfiniteHpDisplayMonster, HasPaelsLegion, FurCoatSpawnHpOne,
-                HasHistoryCourse, TotalFloor, Dominion, Mode);
+                HasHistoryCourse, TotalFloor, Dominion, Mode, Uses114Rules);
         }
     }
 }

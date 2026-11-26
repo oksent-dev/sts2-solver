@@ -40,6 +40,15 @@ public sealed class RapidShot : SingleArrowCard
             (int)CardEffects.Var(x.B, x.R, x.Card, 1));
 }
 
+// Game 0.114.0 TwinShot.OnPlay uses one arrow on a two-hit attack.
+[ContentId("TWIN_SHOT", Append = true)]
+public sealed class TwinShot : SingleArrowCard
+{
+    public override IReadOnlyList<string> VarNames => ["Damage", "HitCount"];
+    public override void OnPlay(ref Exec x)
+        => Kernel.ShootArrow(ref x, FoolEffects.Var(ref x, 0), FoolEffects.Int(ref x, 1));
+}
+
 [ContentId("REPEAT_SHOT")]
 public sealed class RepeatShot : SingleArrowCard
 {
