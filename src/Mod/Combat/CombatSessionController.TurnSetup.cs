@@ -258,6 +258,8 @@ internal static partial class CombatSessionController
             $"choices={run.TurnSetupChoices.Length} stopped={stopped} " +
             $"expanded={run.Outcome.TotalExpandedNodes} root={run.Beam.BestRootIndex}");
         PlayerTurnSetupRuntime.OnPlanReady(result, stopped);
+        if (session.PlayBestOnStop)
+            Execute(runCombat: true, allowActiveRun: true);
         PublishSnapshot();
         ResumePendingTurnStarted();
     }

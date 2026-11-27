@@ -22,6 +22,8 @@ internal interface ICombatUiCommands
 
     bool StopSearch();
 
+    bool PlayBestPlan();
+
     bool ExecuteCurrentTurn();
 
     bool ExecuteCombat();
@@ -68,6 +70,8 @@ internal static class CombatUiCommands
         public bool ContinueSearch() => CombatSessionController.ContinueSearch();
 
         public bool StopSearch() => CombatSessionController.StopSearch();
+
+        public bool PlayBestPlan() => CombatSessionController.PlayBestPlan();
 
         public bool ExecuteCurrentTurn() => CombatSessionController.ExecuteCurrentTurn();
 

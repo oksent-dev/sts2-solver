@@ -59,6 +59,8 @@ internal sealed class CombatSearchSession
     /// <summary>Set when the user stopped a search whose rendered candidate must be preserved.</summary>
     internal bool StopRequested { get; set; }
 
+    internal bool PlayBestOnStop { get; set; }
+
     /// <summary>Candidate version last rendered by the main thread; stop adopts this exact version.</summary>
     internal int RenderedCandidateVersion { get; set; }
 

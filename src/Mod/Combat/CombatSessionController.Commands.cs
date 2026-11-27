@@ -154,22 +154,44 @@ internal static partial class CombatSessionController
         RequireMainThread();
         if (IsMultiplayerSession || _search is not { } search || search.StopRequested)
             return false;
+        StopSearchCore(search, playBestPlan: false);
+        return true;
+    }
+
+    internal static bool PlayBestPlan()
+    {
+        RequireMainThread();
+        if (_search is not { } search || !CanPlayBestPlan(search))
+            return false;
+        StopSearchCore(search, playBestPlan: true);
+        return true;
+    }
+
+    private static bool CanPlayBestPlan(CombatSearchSession search)
+        => !search.StopRequested && search.RenderedCandidateVersion > 0
+            && !HasBlockingDeployment && CanRunCombat()
+            && (search.IsTurnSetup ? PlayerTurnSetupRuntime.HasActivePage : CanSolve(out _));
+
+    private static void StopSearchCore(CombatSearchSession search, bool playBestPlan)
+    {
         _automaticSearchPaused = true;
         _automaticSearchPausedTurn = CurrentTurn();
         _pauseCode = "stopped";
         _pauseReason = "stopped_by_user";
         _phase = CombatUiPhase.Searching;
         search.StopRequested = true;
+        search.PlayBestOnStop = playBestPlan;
         search.DeployWhenReady = false;
-        if (!ReferenceEquals(_portfolioOwner, search) || !SearchSession.RequestStop())
+        // A best-plan request can still use the result of its finishing portfolio.
+        if (!ReferenceEquals(_portfolioOwner, search)
+            || !SearchSession.RequestStop() && !playBestPlan)
         {
             search.Cancellation.Cancel();
         }
         PublishSnapshot();
         ModLog.Info(
             $"[Sts2Solver] CONTROLLER_STOP_REQUEST turn={search.StartTurn} " +
-            $"setup={search.IsTurnSetup}");
-        return true;
+            $"setup={search.IsTurnSetup} play_best={playBestPlan}");
     }
 
     /// <summary>
@@ -188,6 +210,11 @@ internal static partial class CombatSessionController
     private static bool StopExecutionCore()
     {
         bool stopped = false;
+        if (_search is { PlayBestOnStop: true } pending)
+        {
+            pending.PlayBestOnStop = false;
+            stopped = true;
+        }
         if (_runCombat)
         {
             StopRun("player");
@@ -224,18 +251,17 @@ internal static partial class CombatSessionController
     /// </summary>
     internal static bool ExecuteCombat() => Execute(runCombat: true);
 
-    private static bool Execute(bool runCombat)
+    private static bool Execute(bool runCombat, bool allowActiveRun = false)
     {
         RequireMainThread();
-        if (IsMultiplayerSession || HasBlockingDeployment || _runCombat)
+        if (IsMultiplayerSession || HasBlockingDeployment || (_runCombat && !allowActiveRun))
             return false;
         if (runCombat && !CanRunCombat())
         {
             ModLog.Info("[Sts2Solver] CONTROLLER_EXECUTE_REJECT reason=combat_not_eligible");
             return false;
         }
-        // A running search offers no execute: the player stops it first (the stop keeps the best
-        // route) and then executes that route.
+        // PlayBestPlan stops the worker before entering this validated execution path.
         if (_search != null)
             return false;
         if (PlayerTurnSetupRuntime.HasActivePage)

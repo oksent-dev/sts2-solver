@@ -117,6 +117,10 @@ internal static partial class CombatControllerChecks
                 case "stop_search_keep_route":
                     await StopSearchKeepRouteAsync(host, Check, Action);
                     break;
+                case "play_best_plan":
+                case "play_best_plan_in_run":
+                    await PlayBestPlanAsync(host, Check, Action, activeRun: scenario == "play_best_plan_in_run");
+                    break;
                 case "stop_then_recalc":
                     await StopThenRecalcAsync(host, Check, Action);
                     break;
@@ -718,6 +722,30 @@ internal static partial class CombatControllerChecks
             s => s.Searches > searches || s.IsDeploying, 900, "next turn auto work");
         check("resumed_next_turn", next.Searches > searches || next.IsDeploying);
         check("pause_cleared", !next.AutomationStoppedThisTurn);
+    }
+
+    private static async Task PlayBestPlanAsync(NGame host, Check check, Action action, bool activeRun)
+    {
+        using SettingsOverride slowTier = SlowSearchTier();
+        check("manual_mode", CombatSessionController.LeaveRunForTest(autoSearch: false));
+        check("unavailable_without_search", !CombatUiCommands.Instance.PlayBestPlan());
+        await StartManualSearchAsync(host, action, waitCandidate: false);
+        if (activeRun)
+            check("run_armed", CombatSessionController.ArmRunForTest());
+
+        CombatUiSnapshot ready = await WaitAsync(host, static s => s.CanPlayBestPlan,
+            600, "playable search candidate");
+        check("searching", ready.IsSearching && ready.CombatRunActive == activeRun);
+        await PressPanelButtonAsync(host, PanelButton.ExecuteCombat, "play_best_plan");
+        action("press_play_best_plan");
+        await WaitAsync(host, s => s.LastSolverDeployedTurn == ready.Turn
+            || CombatUiStore.History.Any(entry => entry.Turn == ready.Turn && entry.IsDeploying),
+            600, "candidate deployed");
+        check("search_stopped", CombatUiStore.History.Any(entry => entry.Turn == ready.Turn
+            && entry.Search?.Phase == SearchUiPhase.Stopping));
+        check("started_combat_execution", CombatUiStore.History.Any(entry => entry.Turn == ready.Turn
+            && entry.IsDeploying && entry.CombatRunActive));
+        check("auto_play_preference_unchanged", !Snapshot().AutoExecuteEnabled);
     }
 
     private static async Task StopThenRecalcAsync(NGame host, Check check, Action action)
@@ -3689,8 +3717,8 @@ internal static partial class CombatControllerChecks
 
     /// <summary>
     /// The footer and the run as the player drives them (user design 2026-11-07). Before the turn's
-    /// first search only 开始搜索 is usable and both execute keys sit greyed; during the search no
-    /// execute key shows; after it 继续搜索 + 重新搜索 and both execute keys. Switching auto search with
+    /// first search only 开始搜索 is usable and both execute keys sit greyed. During the search the
+    /// best-plan button replaces the regular execute keys. After it 继续搜索 + 重新搜索 and both execute keys. Switching auto search with
     /// a current route never searches again. 执行本场战斗 deploys this turn and carries on into the next
     /// turn by itself, showing only 停止执行; pressing it ends the run and hands control back.
     /// </summary>
@@ -3714,9 +3742,10 @@ internal static partial class CombatControllerChecks
         action("press_start_search");
         await WaitAsync(host, static s => s.IsSearching, 240, "search started");
         await Frames(host, 2);
-        check("no_execute_while_searching", ExecuteUnavailable(panel)
-            && panel?.ExecuteTurnButtonForTest?.Visible == false
-            && panel.ExecuteCombatButtonForTest?.Visible == false, FooterText(panel));
+        check("best_plan_while_searching", panel?.ExecuteTurnButtonForTest?.Visible == false
+            && panel.ExecuteCombatButtonForTest is { Visible: true } playBest
+            && playBest.Text == SolverText.Get("action.play_best_plan")
+            && playBest.Disabled == !Snapshot().CanPlayBestPlan, FooterText(panel));
         CombatUiSnapshot ready = await WaitAsync(host,
             static s => !s.IsSearching && s.CurrentTurnRouteReady, 1800, "route ready");
         await Frames(host, 4);

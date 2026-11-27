@@ -223,6 +223,16 @@
       "group": "controller"
     },
     {
+      "id": "play_best_plan",
+      "scenario": "play_best_plan",
+      "group": "controller"
+    },
+    {
+      "id": "play_best_plan_in_run",
+      "scenario": "play_best_plan_in_run",
+      "group": "controller"
+    },
+    {
       "id": "stop_then_recalc",
       "scenario": "stop_then_recalc",
       "group": "controller"
