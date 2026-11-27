@@ -585,7 +585,6 @@ internal static partial class CombatSessionController
             _latestResult = result;
             _latestStamp = result.Stamp;
             _continuationSource = result;
-            _searchContinuation = BuildSearchContinuation(session, run, result);
             _finishedSearch = BuildFinishedSearch(session, run, "stopped", null);
             _pauseCode = "stopped";
             _pauseReason = "stopped_by_user";
@@ -593,11 +592,17 @@ internal static partial class CombatSessionController
             _automaticSearchPausedTurn = session.StartTurn;
             _phase = CombatUiPhase.WaitingTurn;
             AddSearchLog(session, run, "stopped");
-            PublishSnapshot();
             ModLog.Info(
                 $"[Sts2Solver] CONTROLLER_STOPPED_RESULT turn={result.StartTurn} " +
                 $"candidate={result.CandidateVersion} actions={result.Plan.Actions.Length} " +
                 $"resume={(run.Outcome.Resume != null ? "yes" : "no")}");
+            if (session.PlayBestOnStop && result.Plan.Actions.Length > 0
+                && Execute(runCombat: true, allowActiveRun: true))
+            {
+                return;
+            }
+            _searchContinuation = BuildSearchContinuation(session, run, result);
+            PublishSnapshot();
             return;
         }
 

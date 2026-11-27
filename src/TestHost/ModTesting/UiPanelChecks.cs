@@ -1405,9 +1405,8 @@ internal sealed partial class UiPanelObserver : Node
     }
 
     /// <summary>
-    /// The footer follows the turn's search stage and the execution, never the search result:
-    /// executing shows only 停止执行 and greys the search keys; a plain search shows 停止搜索 and no
-    /// execute key; otherwise 开始搜索 before the turn's first search, 继续搜索 + 重新搜索 after it, and
+    /// The footer follows the turn's search and execution stages. A running search offers a
+    /// shortcut to play the best candidate; otherwise 开始搜索 before the turn's first search, 继续搜索 + 重新搜索 after it, and
     /// both execute keys in place (greyed without a current-turn route).
     /// </summary>
     private void CheckButtons(CombatUiSnapshot snapshot)
@@ -1425,6 +1424,7 @@ internal sealed partial class UiPanelObserver : Node
             || (plainSearch ? stoppingSearch : notStarted ? !snapshot.CanStartSearch : !snapshot.CanContinueSearch);
         bool restartVisible = !plainSearch && !notStarted;
         bool executeVisible = !executing && !snapshot.IsSearching;
+        bool playBestVisible = snapshot.IsSearching && !stoppingSearch;
         bool ok = true;
         string? detail = null;
         void Expect(string name, bool condition)
@@ -1449,7 +1449,12 @@ internal sealed partial class UiPanelObserver : Node
                 panel.RestartSearchButtonForTest?.Disabled == (executing || !snapshot.CanStartSearch));
         }
         Expect("execute_turn_visible", panel.ExecuteTurnButtonForTest?.Visible == executeVisible);
-        Expect("execute_combat_visible", panel.ExecuteCombatButtonForTest?.Visible == executeVisible);
+        Expect("execute_combat_visible", panel.ExecuteCombatButtonForTest?.Visible == (executeVisible || playBestVisible));
+        if (playBestVisible)
+        {
+            Expect("play_best_plan_text", panel.ExecuteCombatButtonForTest?.Text == SolverText.Get("action.play_best_plan"));
+            Expect("play_best_plan_disabled", panel.ExecuteCombatButtonForTest?.Disabled == !snapshot.CanPlayBestPlan);
+        }
         if (executeVisible)
         {
             Expect("execute_turn_disabled",

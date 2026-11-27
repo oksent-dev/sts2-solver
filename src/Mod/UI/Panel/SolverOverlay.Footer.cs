@@ -1,8 +1,6 @@
 // Footer and command bindings, first ported from CombatSolver src/UI/SolverOverlay.cs (CreateFooter,
 // RefreshControls and the button handlers) at 5c773caa (MIT License, Copyright (c) 2026 Torch1230
 // and contributors). Search and execution each occupy a fixed row with their own switch.
-// Which keys show follows how far the current turn's search
-// and execution have gone, never whether the search found a route.
 using Godot;
 
 namespace Sts2Solver;
@@ -135,8 +133,11 @@ internal sealed partial class SolverOverlay
 
     private void OnExecuteCombatPressed()
     {
-        bool accepted = CombatUiCommands.Instance.ExecuteCombat();
-        ModLog.Info($"[Sts2Solver] UI_ACTION action=execute_combat accepted={accepted}");
+        bool searching = CombatUiStore.Snapshot.IsSearching;
+        bool accepted = searching
+            ? CombatUiCommands.Instance.PlayBestPlan()
+            : CombatUiCommands.Instance.ExecuteCombat();
+        ModLog.Info($"[Sts2Solver] UI_ACTION action={(searching ? "play_best_plan" : "execute_combat")} accepted={accepted}");
     }
 
     private void OnStopPressed()
@@ -181,8 +182,8 @@ internal sealed partial class SolverOverlay
 
     /// <summary>
     /// The footer rules. Executing (a turn, 执行本场战斗, a setup-page drive, or a replan that deploys
-    /// when ready) shows only 停止执行 and greys the search keys. A plain search shows 停止搜索 and no
-    /// execute key. Otherwise the search keys follow the stage (开始搜索 before the turn's first search,
+    /// when ready) shows 停止执行 and greys the search keys. While searching, the combat button
+    /// offers the best plan once a candidate is ready. Otherwise the search keys follow the stage (开始搜索 before the turn's first search,
     /// 继续搜索 + 重新搜索 after it) and both execute keys stay in place, greyed when nothing can run.
     /// </summary>
     internal static SolverFooterState FooterFor(CombatUiSnapshot snapshot)
@@ -190,6 +191,7 @@ internal sealed partial class SolverOverlay
         bool executing = snapshot.IsDeploying || snapshot.TurnSetupDriving || snapshot.CombatRunActive
             || snapshot.IsSearching && snapshot.DeployWhenReady;
         bool notStarted = snapshot.SearchStage == TurnSearchStage.NotStarted;
+        bool stopping = snapshot.Search?.Phase == SearchUiPhase.Stopping;
         SolverFooterKey hidden = new(false, "", SolverButtonStyle.Secondary, true, null);
         SolverFooterKey search;
         SolverFooterKey restart;
@@ -203,7 +205,6 @@ internal sealed partial class SolverOverlay
         }
         else if (snapshot.IsSearching)
         {
-            bool stopping = snapshot.Search?.Phase == SearchUiPhase.Stopping;
             search = new(true, SolverText.Get("action.stop_search"), SolverButtonStyle.Danger, stopping,
                 stopping ? SolverText.Get("ui.stopping_the_search") : SolverText.Get("ui.stop_searching_and_keep_the_route_found_so_far"));
             restart = hidden;
@@ -231,12 +232,15 @@ internal sealed partial class SolverOverlay
         }
 
         SolverFooterKey executeTurn;
-        SolverFooterKey executeCombat;
+        SolverFooterKey executeCombat = snapshot.IsSearching && !stopping
+            ? new(true, SolverText.Get("action.play_best_plan"), SolverButtonStyle.Secondary,
+                !snapshot.CanPlayBestPlan, SolverText.Get(snapshot.CanPlayBestPlan
+                    ? "ui.stop_search_and_play_best_plan" : "search.waiting_current_turn_candidate"))
+            : hidden;
         SolverFooterKey stop;
         if (executing)
         {
             executeTurn = hidden;
-            executeCombat = hidden;
             stop = new(true, SolverText.Get("action.stop_play"), SolverButtonStyle.Danger,
                 snapshot.IsStoppingDeployment,
                 snapshot.IsStoppingDeployment ? SolverText.Get("ui.stops_after_the_current_action")
@@ -245,7 +249,6 @@ internal sealed partial class SolverOverlay
         else if (snapshot.IsSearching)
         {
             executeTurn = hidden;
-            executeCombat = hidden;
             stop = hidden;
         }
         else

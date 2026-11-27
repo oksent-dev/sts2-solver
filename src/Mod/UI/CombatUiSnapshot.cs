@@ -102,7 +102,7 @@ internal sealed record CombatUiSnapshot
     /// <summary>Number of setup selections in the current plan.</summary>
     public int TurnSetupChoiceCount { get; init; }
 
-    /// <summary>The running search will deploy its result when it finishes (drift continuation).</summary>
+    /// <summary>The running search will deploy its result when it finishes or stops.</summary>
     public bool DeployWhenReady { get; init; }
 
     /// <summary>A soft stop was requested; the current action still has to settle.</summary>
@@ -111,6 +111,8 @@ internal sealed record CombatUiSnapshot
     public bool CanStartSearch { get; init; }
 
     public bool CanStopSearch { get; init; }
+
+    public bool CanPlayBestPlan { get; init; }
 
     /// <summary>Stable <see cref="SearchBlockReason"/> when search is not possible.</summary>
     public string? SearchBlockReason { get; init; }
