@@ -245,6 +245,12 @@
       "group": "controller"
     },
     {
+      "id": "potion_theft_choice",
+      "scenario": "potion_theft_choice",
+      "fixture": "potion-theft-choice",
+      "group": "controller"
+    },
+    {
       "id": "stop_then_recalc",
       "scenario": "stop_then_recalc",
       "group": "controller"

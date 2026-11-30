@@ -11,6 +11,22 @@ namespace Sts2Solver;
 /// <summary>Builds immutable UI records from already-captured route/search data on the main thread.</summary>
 internal static class CombatUiProjection
 {
+    /// <summary>The potions the plan's actions drink, read from the slot each use empties.</summary>
+    internal static string[] PlannedPotionIds(CombatRoutePlan plan)
+    {
+        List<string> ids = [];
+        foreach (ReplayedAction action in plan.Actions)
+        {
+            PlayerAction kind = action.Action;
+            if (kind.Kind != PlayerActionKind.UsePotion || kind.PotionSlot >= action.Before.PotionSlotCount)
+                continue;
+            ushort stored = action.Before.Potions[kind.PotionSlot];
+            if (stored != 0)
+                ids.Add(Registry.Potion((ushort)(stored - 1)).NativeId);
+        }
+        return [.. ids];
+    }
+
     internal static CombatUiSnapshot Idle(SearchMemoryBudgetResolution budget)
         => new()
         {

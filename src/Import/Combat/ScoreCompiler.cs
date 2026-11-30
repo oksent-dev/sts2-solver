@@ -108,6 +108,7 @@ internal static class ScoreCompiler
             Act3BossStrategy = policy.Act3BossStrategy,
             IgnoreGrowthRewards = policy.IgnoreGrowthRewards,
             GremlinGoldReward = gremlinGold,
+            PreferCapturingThieves = policy.TheftPolicy == SearchTheftPolicy.PreserveResources,
             TheftPolicy = policy.TheftPolicy is { } theft ? (TheftPolicy)(int)theft : null,
             InitialEnemyCount = state.Enemies.Count,
             InitialPersistentBuffValue = persistent,

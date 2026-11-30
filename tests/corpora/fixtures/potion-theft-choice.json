@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "POTION-THEFT-CHOICE",
+  "characterId": "IRONCLAD",
+  "encounterId": "THIEVING_HOPPER_WEAK",
+  "seed": "POTIONTHEFT",
+  "ascension": 10,
+  "initialPlayerHp": 60,
+  "initialPlayerEnergy": 3,
+  "initialEnemyMoveIds": [ "NAB_MOVE" ],
+  "initialEnemyCurrentHps": [ 12 ],
+  "clearPlayerPiles": true,
+  "clearPlayerHand": true,
+  "cards": [
+    { "cardId": "STRIKE_IRONCLAD", "pile": "Hand" },
+    { "cardId": "DEFEND_IRONCLAD", "pile": "Hand", "count": 3 },
+    { "cardId": "STRIKE_IRONCLAD", "pile": "Draw" },
+    { "cardId": "WOUND", "pile": "Draw", "count": 4 }
+  ],
+  "potions": [
+    { "potionId": "WEAK_POTION" }
+  ]
+}

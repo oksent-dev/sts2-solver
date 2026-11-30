@@ -29,6 +29,7 @@ internal static partial class CombatSessionController
         bool turnSetupDriving = PlayerTurnSetupRuntime.IsDriving;
         bool latestStateMatches = _search == null && _latestResult is { } latest
             && CurrentRouteMatches(latest);
+        CombatPotionChoice? potionChoice = AvailablePotionChoice(latestStateMatches)?.PotionAlternative;
         bool canExecute = (!HasBlockingDeployment && latestStateMatches)
             || (turnSetupPlan && !turnSetupDriving && _search == null
                 && !HasBlockingDeployment);
@@ -102,7 +103,8 @@ internal static partial class CombatSessionController
             CanStartSearch = canStart,
             CanStopSearch = _search != null,
             CanPlayBestPlan = _search is { } activeSearch && CanPlayBestPlan(activeSearch),
-            PotionAlternativeHpSaved = AvailablePotionChoice(latestStateMatches)?.PotionAlternative?.HpSaved,
+            PotionAlternativeHpSaved = potionChoice?.HpSaved,
+            PotionAlternativeIds = potionChoice?.PotionIds ?? [],
             SearchBlockReason = searchBlock,
             CurrentTurnRouteReady = canExecute,
             CanContinueSearch = canContinue,
@@ -248,26 +250,10 @@ internal static partial class CombatSessionController
         StrategyGrowth = [.. result.Outcome.GrowthGained.Select(static gain => new StrategyGrowthUi(
             gain.Source.ToString(), gain.Count))],
         PotionsUsedSoFar = result.PotionsUsedSoFar ?? [],
-        PlannedPotionIds = PlannedPotionIds(result.Plan),
+        PlannedPotionIds = CombatUiProjection.PlannedPotionIds(result.Plan),
         UnrecoveredCards = result.Outcome.UnrecoveredCards,
         UnrecoveredGold = result.Outcome.UnrecoveredGold,
     };
-
-    /// <summary>The potions the plan's actions drink, read from the slot each use empties.</summary>
-    private static string[] PlannedPotionIds(CombatRoutePlan plan)
-    {
-        List<string> ids = [];
-        foreach (ReplayedAction action in plan.Actions)
-        {
-            PlayerAction kind = action.Action;
-            if (kind.Kind != PlayerActionKind.UsePotion || kind.PotionSlot >= action.Before.PotionSlotCount)
-                continue;
-            ushort stored = action.Before.Potions[kind.PotionSlot];
-            if (stored != 0)
-                ids.Add(Registry.Potion((ushort)(stored - 1)).NativeId);
-        }
-        return [.. ids];
-    }
 
     private static string OutcomeName(CombatRouteOutcome outcome)
         => outcome.Victory ? "victory"

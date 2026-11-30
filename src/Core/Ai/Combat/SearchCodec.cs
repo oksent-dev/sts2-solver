@@ -385,7 +385,10 @@ internal static class SearchCodec
             writer.Write(rules.GrowthBudgets.ShowOff);
             writer.Write(rules.RequiredGrowthRewards.ShowOff);
         }
-        writer.Write((byte)(((int)rules.GremlinGoldReward << 1) | (rules.TheftPolicy.HasValue ? 1 : 0)));
+        byte theftFlags = (byte)(((int)rules.GremlinGoldReward << 1) | (rules.TheftPolicy.HasValue ? 1 : 0));
+        if (rules.PreferCapturingThieves)
+            theftFlags |= CaptureThievesFlag;
+        writer.Write(theftFlags);
         writer.Write((int)(rules.TheftPolicy ?? TheftPolicy.LetEscape));
         writer.Write(rules.InitialEnemyCount);
         writer.Write(rules.InitialPersistentBuffValue);
@@ -474,7 +477,7 @@ internal static class SearchCodec
         }
         byte theftFlags = reader.ReadByte();
         bool hasTheft = (theftFlags & 1) != 0;
-        GremlinGoldReward gremlinGold = (GremlinGoldReward)(theftFlags >> 1);
+        GremlinGoldReward gremlinGold = (GremlinGoldReward)((theftFlags & ~CaptureThievesFlag) >> 1);
         if (!Enum.IsDefined(gremlinGold)) throw new InvalidDataException($"Invalid gremlin gold reward: {gremlinGold}.");
         int theftValue = reader.ReadInt32();
         TheftPolicy? theft = hasTheft
@@ -503,6 +506,7 @@ internal static class SearchCodec
             PrioritizeGrowthOnVictory = (growthFlags & GrowthFlags.PrioritizeOnVictory) != 0,
             TheftPolicy = theft,
             GremlinGoldReward = gremlinGold,
+            PreferCapturingThieves = (theftFlags & CaptureThievesFlag) != 0,
             InitialEnemyCount = enemyCount,
             InitialPersistentBuffValue = persistent,
             InitialEnemyStrengthSuppression = suppression,
@@ -710,6 +714,8 @@ internal static class SearchCodec
 
     [Flags]
     private enum GrowthFlags : byte { Ignore = 1, ShowOff = 2, PrioritizeOnVictory = 4 }
+
+    private const byte CaptureThievesFlag = 1 << 7;
 
     private static void EncodeGrowthValues(BinaryWriter writer, GrowthValues values)
     {

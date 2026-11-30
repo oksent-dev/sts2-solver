@@ -119,7 +119,9 @@ internal static partial class CombatControllerChecks
                     break;
                 case "potion_hp_choice":
                 case "potion_hp_choice_keep":
-                    await PotionHpChoiceAsync(host, Check, Action, usePotion: scenario == "potion_hp_choice");
+                case "potion_theft_choice":
+                    await PotionHpChoiceAsync(host, Check, Action, usePotion: scenario != "potion_hp_choice_keep",
+                        theft: scenario == "potion_theft_choice");
                     break;
                 case "stop_then_recalc":
                     await StopThenRecalcAsync(host, Check, Action);
@@ -730,8 +732,11 @@ internal static partial class CombatControllerChecks
         check("auto_play_preference_unchanged", !Snapshot().AutoExecuteEnabled);
     }
 
-    private static async Task PotionHpChoiceAsync(NGame host, Check check, Action action, bool usePotion)
+    private static async Task PotionHpChoiceAsync(NGame host, Check check, Action action, bool usePotion,
+        bool theft)
     {
+        int baselineDamage = theft ? 6 : 4;
+        string potionId = theft ? "WEAK_POTION" : "FIRE_POTION";
         check("manual_search", CombatSessionController.LeaveRunForTest(autoSearch: false));
         await StartManualSearchAsync(host, action, waitCandidate: false);
         check("run_armed", CombatSessionController.ArmRunForTest());
@@ -740,7 +745,15 @@ internal static partial class CombatControllerChecks
         check("waiting_before_actions", !ready.IsDeploying && !ready.CombatRunActive
             && ready.LastSolverDeployedTurn == null);
         check("saving_shown", ready.PotionAlternativeHpSaved == 4
-            && ready.Result is { Victory: true, ProjectedBattleHpLost: 4 });
+            && ready.Result is { Victory: true } && ready.Result.ProjectedBattleHpLost == baselineDamage);
+        check("potion_id_shown", ready.PotionAlternativeIds.SequenceEqual([potionId]));
+        await Frames(host, 2);
+        Godot.Node? potionRow = SolverOverlay.Instance?.PotionPlanButtonForTest?.GetParent();
+        Godot.TextureRect[] icons = potionRow?.GetChildren().OfType<Godot.TextureRect>().ToArray() ?? [];
+        check("potion_icon_shown", icons.Length == 1 && icons[0].IsVisibleInTree()
+            && icons[0].Texture != null
+            && icons[0].TooltipText.StartsWith(CombatDisplayNames.PotionTitle(potionId), StringComparison.Ordinal)
+            && icons[0].TooltipText.Contains('\n'));
         if (usePotion)
             await PressPanelButtonAsync(host, PanelButton.PotionPlan, "potion_plan");
         else
@@ -751,7 +764,7 @@ internal static partial class CombatControllerChecks
             240, "chosen route deploys");
         CombatUiSnapshot used = deploying.IsDeploying ? deploying
             : CombatUiStore.History.First(entry => entry.IsDeploying);
-        check("chosen_route", used.RouteResult?.ProjectedBattleHpLost == (usePotion ? 0 : 4));
+        check("chosen_route", used.RouteResult?.ProjectedBattleHpLost == baselineDamage - (usePotion ? 4 : 0));
     }
 
     private static async Task StopThenRecalcAsync(NGame host, Check check, Action action)

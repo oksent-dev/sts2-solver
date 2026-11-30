@@ -7,7 +7,6 @@
 // StrategyUiSnapshot, the presets are disabled when no potion takes a policy, and every change goes
 // through ICombatUiCommands and only saves for the next search.
 using Godot;
-using MegaCrit.Sts2.Core.Models;
 
 namespace Sts2Solver;
 
@@ -147,16 +146,7 @@ internal sealed partial class SolverPotionStrategyPage : VBoxContainer, ISolverS
             CustomMinimumSize = new Vector2(0, RowHeight),
         };
         row.AddThemeConstantOverride("separation", SolverUiTokens.Spacing.Sm);
-        row.AddChild(new TextureRect
-        {
-            Name = "PotionIcon",
-            Texture = PotionImage(potion.PotionId),
-            CustomMinimumSize = new Vector2(IconSize, IconSize),
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            MouseFilter = MouseFilterEnum.Ignore,
-        });
+        row.AddChild(SolverUiTokens.CreatePotionIcon(potion.PotionId, IconSize));
         Label title = SolverUiTokens.CreateLabel(
             $"#{potion.Slot + 1} {CombatDisplayNames.PotionTitle(potion.PotionId)}",
             SolverUiTokens.Type.Body, SolverUiTokens.Palette.TextPrimary);
@@ -243,10 +233,6 @@ internal sealed partial class SolverPotionStrategyPage : VBoxContainer, ISolverS
     private static StyleBoxFlat ModeBox(Color background, Color border)
         => SolverUiTokens.CreateBox(background, border, SolverUiTokens.Radius.Small,
             SolverUiTokens.Spacing.Sm, SolverUiTokens.Spacing.Xs);
-
-    private static Texture2D PotionImage(string nativeId)
-        => ModelDb.All.OfType<PotionModel>().FirstOrDefault(potion => potion.Id.Entry == nativeId)?.Image
-            ?? throw new InvalidDataException($"找不到药水 {nativeId} 的图标。");
 
     private sealed class PotionRow(int slot, string potionId, bool canAssign, Button button)
     {

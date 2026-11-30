@@ -191,7 +191,8 @@ internal sealed record CombatSearchContinuation(
     int StartTurn,
     CombatControllerResult Result);
 
-internal sealed record CombatPotionChoice(CombatRoutePlan Plan, int HpSaved, CombatStateStamp Stamp);
+internal sealed record CombatPotionChoice(CombatRoutePlan Plan, int HpSaved, CombatStateStamp Stamp,
+    string[] PotionIds, bool RequiresEscapePermission);
 
 /// <summary>The controller's owned result, with the projection baseline applied.</summary>
 internal sealed record CombatControllerResult(

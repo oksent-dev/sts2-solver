@@ -188,7 +188,7 @@ internal sealed partial class SolverOverlay
         Apply(_potionPlanButton, footer.PotionPlan);
         _actionBar.Refresh(new SolverActionBarState(_collapsed, footer.Search.Visible,
             footer.Restart.Visible, footer.ExecuteTurn.Visible, footer.ExecuteCombat.Visible,
-            footer.Stop.Visible, footer.PotionPlan.Visible));
+            footer.Stop.Visible, footer.PotionPlan.Visible), snapshot.PotionAlternativeIds);
         _memoryBar?.Apply(snapshot.Memory, snapshot.Search, snapshot.LastSearchMemoryPeakBytes);
     }
 

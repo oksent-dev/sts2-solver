@@ -4,7 +4,10 @@
 // alpha follows the opacity setting); the spacing scale, box/label/button factories and the
 // procedural textures keep the original structure. The switch texture keeps only the dark colors.
 using Godot;
+using MegaCrit.Sts2.Core.Entities.Potions;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Localization.Fonts;
+using Sts2Solver.Import;
 
 namespace Sts2Solver;
 
@@ -309,6 +312,27 @@ internal static class SolverUiTokens
             }
         }
         return count;
+    }
+
+    internal static TextureRect CreatePotionIcon(string nativeId, float size, bool showName = false)
+    {
+        PotionModel potion = RulesCompiler.CanonicalPotionModels.GetValueOrDefault(nativeId)
+            ?? throw new InvalidDataException($"找不到药水 {nativeId} 的原版定义。");
+        Texture2D image = potion.Image ?? throw new InvalidDataException($"找不到药水 {nativeId} 的图标。");
+        string tooltip = showName ? CombatDisplayNames.PotionTitle(nativeId) : "";
+        if (showName && potion.Rarity != PotionRarity.None)
+            tooltip += "\n" + potion.Rarity.ToLocString().GetFormattedText();
+        return new TextureRect
+        {
+            Name = "PotionIcon",
+            Texture = image,
+            TooltipText = tooltip,
+            CustomMinimumSize = new Vector2(size, size),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = showName ? Control.MouseFilterEnum.Pass : Control.MouseFilterEnum.Ignore,
+        };
     }
 
     public static Texture2D CreateCircleTexture(Color color, int size = 12)

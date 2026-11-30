@@ -117,6 +117,9 @@ internal sealed record CombatUiSnapshot
     /// <summary>Damage saved by a winning potion route still playable from the current root.</summary>
     public int? PotionAlternativeHpSaved { get; init; }
 
+    /// <summary>One entry per potion the available alternative uses, in play order.</summary>
+    public string[] PotionAlternativeIds { get; init; } = [];
+
     /// <summary>Stable <see cref="SearchBlockReason"/> when search is not possible.</summary>
     public string? SearchBlockReason { get; init; }
 

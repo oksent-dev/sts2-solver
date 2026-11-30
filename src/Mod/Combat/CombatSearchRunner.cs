@@ -444,20 +444,40 @@ internal static class CombatSearchRunner
                 rootSetupChoices: searchCase.TurnSetupPlans?[alternative.RootIndex],
                 postCombatRelicHeal: searchCase.Options.Ordering?.PostCombatRelicHeal ?? default,
                 relicTargets: searchCase.Options.Scorer?.RulesForCodec.RelicCounterTargets);
+            string[] potionIds = CombatUiProjection.PlannedPotionIds(plan);
             if (plan.Actions.Length == 0 || plan.Actions[^1].After.Outcome != Outcome.Victory
-                || !plan.Actions.Any(IsPotionAction)
+                || potionIds.Length == 0
                 || plan.Outcome.ProjectedBattleHpLost != alternative.Quality.HpLost)
             {
                 throw new InvalidDataException("药水备选路线的回放结果不符。");
             }
-            if (plan.Actions[^1].After.Player.CurrentHp + plan.Outcome.PostCombatRelicHeal
+            Battle alternativeEnd = plan.Actions[^1].After;
+            bool requiresEscapePermission = false;
+            if (searchCase.Options.TheftPolicy is { } theftPolicy)
+            {
+                GremlinGoldReward reward = searchCase.Options.Scorer!.RulesForCodec.GremlinGoldReward;
+                TheftProtectionRank protection = TheftEncounterStrategy.ProtectionRank(in alternativeEnd, reward);
+                if (theftPolicy == TheftPolicy.PreserveResources)
+                {
+                    if (protection != alternative.Quality.Theft)
+                        throw new InvalidDataException("药水备选路线的盗贼结局与回放不符。");
+                    if (protection.CompareTo(TheftEncounterStrategy.ProtectionRank(in primaryEnd, reward)) > 0)
+                        return null;
+                }
+                else
+                {
+                    requiresEscapePermission = protection != default;
+                }
+            }
+
+            if (alternativeEnd.Player.CurrentHp + plan.Outcome.PostCombatRelicHeal
                 < primaryEnd.Player.CurrentHp + primary.Outcome.PostCombatRelicHeal)
             {
                 return null;
             }
             return new CombatPotionChoice(plan,
                 primary.Outcome.ProjectedBattleHpLost - plan.Outcome.ProjectedBattleHpLost,
-                CombatStateStamp.Capture(in root));
+                CombatStateStamp.Capture(in root), potionIds, requiresEscapePermission);
         }
         catch (InvalidDataException error) { return LogInvalidAlternative(error.Message); }
         catch (InvalidOperationException error) { return LogInvalidAlternative(error.Message); }

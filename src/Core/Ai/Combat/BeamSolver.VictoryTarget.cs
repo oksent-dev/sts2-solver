@@ -80,7 +80,7 @@ internal sealed partial class BeamSolver
             || features.ProjectedDeathSaveUseCount != 0
             || !_zeroGrowthBudget || _prioritizeGrowthOnVictory || _options.HasUnboundedGrowthTargets
             || !_scorer.GrowthTargetsSatisfied(features) || !_scorer.RelicGoalsMet(features)
-            || key.TheftLossRank != 0
+            || key.TheftLossRank != 0 || key.EscapedEnemies != 0
             || features.PlayerMaxHp < _scorer.RulesForCodec.InitialPlayerMaxHp
             || _options.Potions.ForceAllDisabled && features.ExplicitPotionUseCount != 0)
             return false;
