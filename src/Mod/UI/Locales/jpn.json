@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "自動プレイを一時停止しました。ルートを選んでください。",
   "ui.logging_has_not_initialized": "ロギングが初期化されていません",
   "ui.log_packaging_did_not_complete": "ログのパッケージ化が完了しませんでした",
   "ui.export_mod_logs": "Mod のログを出力",
@@ -66,6 +67,7 @@
   "ui.execution_paused": "実行を一時停止",
   "ui.current_route_summary": "現在のプランの概要",
   "ui.execution_complete": "実行完了",
+  "action.play_with_potions": "ポーションを使う（HPを{0}節約）",
   "action.play_turn": "ターン実行",
   "ui.plan_ready": "プラン準備完了",
   "ui.plan_reused": "プランを再利用",
@@ -345,6 +347,7 @@
   "ui.start_a_new_search_from_the_current_situation": "現在の状況から新しく探索します。",
   "ui.stop_searching_and_keep_the_route_found_so_far": "探索を停止し、見つかったプランを残します。",
   "ui.stop_search_and_play_best_plan": "探索を止め、現時点で最善のプランを実行します。",
+  "ui.play_potion_alternative": "ポーションでHPの損失を抑えられる勝利ルートを実行します。",
   "ui.play_this_turn_using_the_route": "プランに従って、このターンを実行します。",
   "ui.play_the_route_automatically_until_combat_ends": "戦闘が終わるまでプランを自動で実行します。",
   "ui.stop_automatic_play_after_the_current_action_finishes": "現在のアクションが終わったら、自動実行を停止します。",

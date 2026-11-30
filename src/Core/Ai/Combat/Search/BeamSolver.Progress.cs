@@ -451,6 +451,7 @@ internal sealed partial class BeamSolver
 
     private BeamResult WithSolveDiagnostics(BeamResult result) => result with
     {
+        PotionAlternative = BuildPotionAlternative(),
         CapacityPruned = _capacityPruned,
         DeadlineExpiredAtPoll = Interlocked.Read(ref _deadlineExpiredAtPoll),
         TurnLoopGuarded = TurnLoopGuardedTotal,

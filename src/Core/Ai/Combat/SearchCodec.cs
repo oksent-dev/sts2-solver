@@ -377,6 +377,8 @@ internal static class SearchCodec
         GrowthFlags growthFlags = rules.IgnoreGrowthRewards ? GrowthFlags.Ignore : 0;
         if (rules.GrowthBudgets.ShowOff != 0 || rules.RequiredGrowthRewards.ShowOff != 0)
             growthFlags |= GrowthFlags.ShowOff;
+        if (rules.PrioritizeGrowthOnVictory)
+            growthFlags |= GrowthFlags.PrioritizeOnVictory;
         writer.Write((byte)growthFlags);
         if ((growthFlags & GrowthFlags.ShowOff) != 0)
         {
@@ -463,7 +465,7 @@ internal static class SearchCodec
         bool actEnding = Codec.ReadBool(reader);
         bool act3 = Codec.ReadBool(reader);
         GrowthFlags growthFlags = (GrowthFlags)reader.ReadByte();
-        if ((growthFlags & ~(GrowthFlags.Ignore | GrowthFlags.ShowOff)) != 0)
+        if ((growthFlags & ~(GrowthFlags.Ignore | GrowthFlags.ShowOff | GrowthFlags.PrioritizeOnVictory)) != 0)
             throw new InvalidDataException($"Invalid growth flags: {growthFlags}.");
         if ((growthFlags & GrowthFlags.ShowOff) != 0)
         {
@@ -498,6 +500,7 @@ internal static class SearchCodec
             IsActEndingBoss = actEnding,
             Act3BossStrategy = act3,
             IgnoreGrowthRewards = (growthFlags & GrowthFlags.Ignore) != 0,
+            PrioritizeGrowthOnVictory = (growthFlags & GrowthFlags.PrioritizeOnVictory) != 0,
             TheftPolicy = theft,
             GremlinGoldReward = gremlinGold,
             InitialEnemyCount = enemyCount,
@@ -706,7 +709,7 @@ internal static class SearchCodec
     }
 
     [Flags]
-    private enum GrowthFlags : byte { Ignore = 1, ShowOff = 2 }
+    private enum GrowthFlags : byte { Ignore = 1, ShowOff = 2, PrioritizeOnVictory = 4 }
 
     private static void EncodeGrowthValues(BinaryWriter writer, GrowthValues values)
     {

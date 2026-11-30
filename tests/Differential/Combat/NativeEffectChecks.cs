@@ -130,6 +130,76 @@ internal static class NativeEffectChecks
                 if (names != bottles)
                     throw new InvalidDataException($"Winning potions: {names}, expected {bottles}.");
             }
+            else if (fields is ["potion-hp-choice", var savedHp])
+            {
+                SearchCase search = Compile();
+                SearchPlan plan = new(12, 8, 16, 12, 256 * 1024 * 1024)
+                {
+                    MillisecondsPerWidth = 100,
+                    NodesPerWidth = 16_000,
+                    OfferPotionAlternative = true,
+                };
+                CombatSearchResult result = Solve(search, plan);
+                if (result.Beam is not { BestIsVictory: true } baseline
+                    || baseline.BestRoute.Any(action => action.Kind == PlayerActionKind.UsePotion)
+                    || result.PotionAlternative is not { } alternative)
+                {
+                    throw new InvalidDataException("Expected two victories and the smart potion-free route.");
+                }
+                var normal = ReplayedRoute.Build(current, rules, baseline.BestRoute, true);
+                if (normal.Actions[^1].After.Counter(Counter.CumulativeHpLost)
+                    - alternative.Quality.HpLost != int.Parse(savedHp, CultureInfo.InvariantCulture))
+                    throw new InvalidDataException("Unexpected HP savings for the potion alternative.");
+                CombatSearchResult protectedResult = Solve(search with
+                {
+                    Options = search.Options with
+                    {
+                        Potions = new(new(PotionUseMode.Smart,
+                            [new(0, "FIRE_POTION", PotionDirective.Disabled)]), false),
+                    },
+                }, plan);
+                if (protectedResult.PotionAlternative != null || protectedResult.Beam is not { BestIsVictory: true })
+                    throw new InvalidDataException("Protected bottle was offered or the baseline was lost.");
+                var replay = ReplayedRoute.Build(current, rules, alternative.Actions, true);
+                foreach (var step in replay.Actions)
+                    Execute(step);
+            }
+            else if (fields is ["boss-growth-priority", _] or ["boss-growth-priority", _, _])
+            {
+                bool prioritized = bool.Parse(fields[1]);
+                SearchPolicy policy = Policy() with { GrowthBudgets = default };
+                SearchCase search = Compile(policy);
+                if (search.Options.Scorer!.RulesForCodec.PrioritizeGrowthOnVictory != prioritized
+                    || Compile(policy with { IgnoreGrowthRewards = true })
+                        .Options.Scorer!.RulesForCodec.PrioritizeGrowthOnVictory)
+                {
+                    throw new InvalidDataException($"Unexpected growth override in act {state.RunState.CurrentActIndex + 1}.");
+                }
+                // Some Dread modifiers change which card can win this constructed fight.
+                // "policy-only" verifies the compiled scope without assuming an unmodified duel.
+                if (fields.Length == 3 && fields[2] == "policy-only")
+                {
+                    Console.WriteLine($"NATIVE_EFFECT_OK scenario={request.ScenarioId} command={command}");
+                    continue;
+                }
+                bool feedWins = fields.Length == 3 ? bool.Parse(fields[2]) : prioritized;
+                var options = SearchBudgetPolicy.ApplyRegression(search.Options) with
+                {
+                    BeamWidth = 24,
+                    MaxExpandedNodes = 1024,
+                    MaxTurns = 2,
+                    SearchThreads = 1,
+                };
+                BeamResult beam = new BeamSolver(rules, options).Solve([current], CancellationToken.None);
+                var replay = ReplayedRoute.Build(current, rules, beam.BestRoute, true);
+                Battle end = replay.Actions[^1].After;
+                int feed = GrowthRewards.Get(end, GrowthRewardSource.Feed);
+                int damage = end.Counter(Counter.CumulativeHpLost);
+                if (feed != (feedWins ? 1 : 0) || (damage > 0) != feedWins)
+                    throw new InvalidDataException($"Unexpected growth plan: Feed={feed}, damage={damage}.");
+                foreach (var step in replay.Actions)
+                    Execute(step);
+            }
             else if (fields is ["growth-target", var targetSource, var targetCount])
             {
                 var source = Enum.Parse<GrowthSource>(targetSource);
@@ -179,9 +249,17 @@ internal static class NativeEffectChecks
 
         SearchPolicy Policy() => SearchPolicyOverrides.ApplyOverrides(SearchPolicyCapture.Capture(state, player), request, player);
 
-        SearchCase Compile()
+        static CombatSearchResult Solve(SearchCase search, SearchPlan plan)
+            => CombatSearchCoordinator.RunAsync(new(search, plan), new(), (member, storage, token) =>
+            {
+                BeamResult beam = new BeamSolver(member.Rules, member.Options).Solve(member.Battles, storage, token);
+                return ValueTask.FromResult(new SearchMemberMeasurement(beam, "ok", null,
+                    (long)beam.Elapsed.TotalMilliseconds));
+            }, CancellationToken.None).GetAwaiter().GetResult();
+
+        SearchCase Compile(SearchPolicy? policy = null)
         {
-            var search = SearchRequestCompiler.CompileRequest(state, player, rules, current, Policy(),
+            var search = SearchRequestCompiler.CompileRequest(state, player, rules, current, policy ?? Policy(),
                 EvaluationRootFacts.Default, SearchPerformanceProfile.For(SearchPerformanceTier.Medium),
                 deterministic: true, searchMemoryBudgetBytes: 256 * 1024 * 1024);
             return SearchCodec.DecodeRequest(SearchCodec.EncodeRequest(search));

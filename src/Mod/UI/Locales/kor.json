@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "자동 플레이를 일시 정지했습니다. 경로를 선택하세요.",
   "ui.logging_has_not_initialized": "로깅이 초기화되지 않았습니다.",
   "ui.log_packaging_did_not_complete": "로그 패키징이 완료되지 않았습니다.",
   "ui.export_mod_logs": "Mod 로그 내보내기",
@@ -66,6 +67,7 @@
   "ui.execution_paused": "실행 일시 중지",
   "ui.current_route_summary": "현재 실행 계획 요약",
   "ui.execution_complete": "실행 완료",
+  "action.play_with_potions": "물약을 써서 플레이 (HP {0} 절약)",
   "action.play_turn": "이번 턴 실행",
   "ui.plan_ready": "계획 준비 완료",
   "ui.plan_reused": "계획 재사용",
@@ -345,6 +347,7 @@
   "ui.start_a_new_search_from_the_current_situation": "현재 상황에서 새로운 탐색을 시작한다.",
   "ui.stop_searching_and_keep_the_route_found_so_far": "탐색을 중단하고 지금까지 찾은 작업 계획을 유지합니다.",
   "ui.stop_search_and_play_best_plan": "탐색을 중단하고 지금까지 찾은 최선의 계획을 실행합니다.",
+  "ui.play_potion_alternative": "물약을 써서 HP 손실을 줄이는 승리 경로를 실행합니다.",
   "ui.play_this_turn_using_the_route": "계획에 따라 이번 턴을 실행합니다.",
   "ui.play_the_route_automatically_until_combat_ends": "전투가 끝날 때까지 계획을 자동으로 실행합니다.",
   "ui.stop_automatic_play_after_the_current_action_finishes": "현재 행동이 끝나면 자동 실행을 중지합니다.",

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "BOSS-GROWTH-PRIORITY",
+  "characterId": "IRONCLAD",
+  "encounterId": "CEREMONIAL_BEAST_BOSS",
+  "seed": "BOSSGROWTH",
+  "initialPlayerHp": 60,
+  "initialPlayerEnergy": 3,
+  "initialEnemyCurrentHps": [ 6 ],
+  "initialEnemyMoveIds": [ "STOMP_MOVE" ],
+  "clearPlayerPiles": true,
+  "clearPlayerHand": true,
+  "cards": [
+    { "cardId": "STRIKE_IRONCLAD", "pile": "Hand" },
+    { "cardId": "FEED", "pile": "Draw" }
+  ]
+}

@@ -7,7 +7,8 @@ using Godot;
 namespace Sts2Solver;
 
 internal readonly record struct SolverActionBarState(bool Collapsed, bool SearchVisible,
-    bool RestartVisible, bool ExecuteTurnVisible, bool ExecuteCombatVisible, bool StopVisible);
+    bool RestartVisible, bool ExecuteTurnVisible, bool ExecuteCombatVisible, bool StopVisible,
+    bool PotionPlanVisible = false);
 
 internal sealed partial class SolverActionBar : VBoxContainer
 {
@@ -17,10 +18,11 @@ internal sealed partial class SolverActionBar : VBoxContainer
     private readonly Button _executeTurn;
     private readonly Button _executeCombat;
     private readonly Button _stop;
+    private readonly Button _potionPlan;
     private readonly Control _memory;
 
     public SolverActionBar(Control autoSearch, Button search, Button restart, Control autoExecute, Button executeTurn,
-        Button executeCombat, Button stop, Control memory)
+        Button executeCombat, Button stop, Button potionPlan, Control memory)
     {
         Name = "Footer";
         MouseFilter = MouseFilterEnum.Pass;
@@ -31,6 +33,7 @@ internal sealed partial class SolverActionBar : VBoxContainer
         _executeTurn = executeTurn;
         _executeCombat = executeCombat;
         _stop = stop;
+        _potionPlan = potionPlan;
         _memory = memory;
         GridContainer actions = new()
         {
@@ -46,6 +49,7 @@ internal sealed partial class SolverActionBar : VBoxContainer
         actions.AddChild(autoExecute);
         actions.AddChild(CreateGroup("ExecuteKeys", executeTurn, executeCombat, stop));
         AddChild(actions);
+        AddChild(potionPlan);
         _memoryRow = new HBoxContainer { Name = "MemoryRow", MouseFilter = MouseFilterEnum.Pass };
         _memoryRow.AddThemeConstantOverride("separation", SolverUiTokens.Spacing.Sm);
         _memoryRow.AddChild(memory);
@@ -61,6 +65,7 @@ internal sealed partial class SolverActionBar : VBoxContainer
         _executeTurn.Visible = state.ExecuteTurnVisible;
         _executeCombat.Visible = state.ExecuteCombatVisible;
         _stop.Visible = state.StopVisible;
+        _potionPlan.Visible = state.PotionPlanVisible;
         _memoryRow.Visible = !state.Collapsed;
         _memory.Visible = !state.Collapsed;
     }

@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "Auto-play paused. Choose a route.",
   "ui.logging_has_not_initialized": "Logging has not initialized",
   "ui.log_packaging_did_not_complete": "Log packaging did not complete",
   "ui.export_mod_logs": "Export Mod logs",
@@ -66,6 +67,7 @@
   "ui.execution_paused": "Execution paused",
   "ui.current_route_summary": "Current route summary",
   "ui.execution_complete": "Execution complete",
+  "action.play_with_potions": "Play with potions (save {0} HP)",
   "action.play_turn": "Play turn",
   "ui.plan_ready": "Plan ready",
   "ui.plan_reused": "Plan reused",
@@ -345,6 +347,7 @@
   "ui.start_a_new_search_from_the_current_situation": "Start a new search from the current situation.",
   "ui.stop_searching_and_keep_the_route_found_so_far": "Stop searching and keep the route found so far.",
   "ui.stop_search_and_play_best_plan": "Stop searching and play the best route found so far.",
+  "ui.play_potion_alternative": "Play the winning route that uses potions to save HP.",
   "ui.play_this_turn_using_the_route": "Play this turn using the route.",
   "ui.play_the_route_automatically_until_combat_ends": "Play the route automatically until combat ends.",
   "ui.stop_automatic_play_after_the_current_action_finishes": "Stop automatic play after the current action finishes.",

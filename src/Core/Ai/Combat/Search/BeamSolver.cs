@@ -86,6 +86,10 @@ internal sealed record BeamOptions(
     /// </summary>
     public bool AuditPotionPolicy { get; init; }
 
+    /// <summary>Host-only search for an optional winning route with potions.</summary>
+    public bool TrackPotionAlternative { get; init; }
+    public int? PotionFreeVictoryHpLost { get; init; }
+
     /// <summary>
     /// The request's Act3 boss strategy. Adds a direct play of a fetched, payable
     /// power before layer selection on every searched turn, retaining the ordinary fetched state.
@@ -235,6 +239,7 @@ internal sealed record BeamResult(
     TimeSpan Elapsed)
 {
     public long ExpandedNodesTotal { get; init; }
+    public PotionRouteOption? PotionAlternative { get; init; }
     public string StopReason { get; init; } = "unknown";
 
     /// <summary>
@@ -447,6 +452,7 @@ internal sealed partial class BeamSolver
     private readonly BeamOptions _options;
     private readonly Scorer _scorer;
     private readonly bool _zeroGrowthBudget;
+    private readonly bool _prioritizeGrowthOnVictory;
     private readonly int _relicCreditCeiling;
     private readonly bool _hasRelicTargets;
     private readonly RouteOrdering _ordering;
@@ -532,6 +538,8 @@ internal sealed partial class BeamSolver
     private readonly TheftPolicy? _theftPolicy;
     private readonly bool _auditPotionPolicy;
     private Candidate? _bestAudited;
+    private (int Node, PotionRouteQuality Quality)? _bestPotionAlternative;
+    private int? _potionFreeVictoryHpLost;
     private SearchIncumbent? _incumbent;
     // The drunk-potion price is a valid part of the pruning bound only while it can never fall: no
     // potion can be generated into a slot (the slot diff would then read a refilled potion as unused)
@@ -634,6 +642,7 @@ internal sealed partial class BeamSolver
             ?? throw new InvalidOperationException("BeamOptions.Scorer 未设置。");
         _scorer = options.AuditPotionPolicy ? scorer.ForPotionAudit() : scorer;
         _zeroGrowthBudget = _scorer.RulesForCodec.GrowthBudgets.Total == 0;
+        _prioritizeGrowthOnVictory = _scorer.RulesForCodec.PrioritizeGrowthOnVictory;
         _relicCreditCeiling = _scorer.RelicCreditCeiling;
         _hasRelicTargets = _scorer.RelicTargetCount != 0;
         _ordering = options.Ordering
@@ -767,10 +776,12 @@ internal sealed partial class BeamSolver
         _deadlineExpiredAtPoll = 0;
         _memoryBudgetExceeded = false;
         _memoryBudgetExceededAtBytes = 0;
-        _incumbent = _options.IncumbentSeed;
+        _incumbent = _prioritizeGrowthOnVictory ? null : _options.IncumbentSeed;
         _victoryTarget = _options.VictoryTarget ?? CaptureVictoryTarget(roots);
         _victoryTargetReached = false;
         _bestAudited = null;
+        _bestPotionAlternative = null;
+        _potionFreeVictoryHpLost = _options.PotionFreeVictoryHpLost;
         _openingPotionTurn = int.MinValue;
         foreach (Battle root in roots)
             _openingPotionTurn = Math.Max(_openingPotionTurn, root.PlayerTurn);
@@ -867,6 +878,21 @@ internal sealed partial class BeamSolver
             int actionCount = Depth(node);
             RouteKey key = Key(state, features, actionCount);
             ConsiderCandidate(state, node, features, key);
+            if (_options.TrackPotionAlternative && state.Outcome == Outcome.Victory
+                && features.DeathSaveUseCount == 0 && (state.Flags & BattleFlags.HasRisk) == 0)
+            {
+                if (features.ExplicitPotionUseCount > 0)
+                {
+                    PotionRouteQuality choice = new(features.CumulativePlayerHpLost,
+                        key.PriorityGrowthCount, features.ExplicitPotionUseCount);
+                    if (_bestPotionAlternative is not { } prior || choice.IsBetterThan(prior.Quality))
+                        _bestPotionAlternative = (node, choice);
+                }
+                else if (_potionFreeVictoryHpLost is not { } hpLost || features.CumulativePlayerHpLost < hpLost)
+                {
+                    _potionFreeVictoryHpLost = features.CumulativePlayerHpLost;
+                }
+            }
             if (MeetsVictoryTarget(state, features, key))
                 _victoryTargetReached = true;
         }
@@ -1078,6 +1104,7 @@ internal sealed partial class BeamSolver
                 EndedCompactions = _endedCompactions,
                 EndedCompressedStates = _endedCompressedStates,
                 PotionPolicySatisfied = best is not null,
+                PotionAlternative = BuildPotionAlternative(),
                 BestRootIndex = RootIndex(bestNode),
                 WorkerYieldCount = _options.Pacer?.YieldCount ?? 0,
                 FrameRecoveryWaitCount = _options.Pacer?.FrameRecoveryWaitCount ?? 0,
@@ -1271,7 +1298,8 @@ internal sealed partial class BeamSolver
         double Score,
         int ActionCount,
         int PotionHpCost = 0,
-        int OptionalPotionPrice = 0)
+        int OptionalPotionPrice = 0,
+        int PriorityGrowthCount = 0)
     {
         /// <summary>
         /// Strategic HP deficit plus the HP-equivalent price of optional potions.
@@ -1322,7 +1350,8 @@ internal sealed partial class BeamSolver
             features.Score,
             actionCount,
             potionHpCost,
-            potionPrice);
+            potionPrice,
+            won && _prioritizeGrowthOnVictory ? features.GrowthRewardCount : 0);
     }
 
     private int CompareRoutes(in RouteKey left, in RouteKey right) => CompareRouteKeys(left, right);
@@ -1342,6 +1371,8 @@ internal sealed partial class BeamSolver
         // TheftEncounterStrategy.CompareRecovery: only the preserve policy ranks the unrecovered loot;
         // Key leaves it zero otherwise.
         comparison = left.TheftLossRank.CompareTo(right.TheftLossRank);
+        if (comparison != 0) return comparison;
+        comparison = right.PriorityGrowthCount.CompareTo(left.PriorityGrowthCount);
         if (comparison != 0) return comparison;
         // Compare total HP-equivalent cost first; lower raw HP loss breaks an exact cost tie.
         comparison = left.EffectiveHpDeficit.CompareTo(right.EffectiveHpDeficit);
@@ -1528,6 +1559,11 @@ internal sealed partial class BeamSolver
                 || _options.SoftTimeBudget != TimeSpan.MaxValue
                     && watch.Elapsed >= _options.SoftTimeBudget);
 
+    private PotionRouteOption? BuildPotionAlternative()
+        => _bestPotionAlternative is { } candidate
+            ? new(Route(candidate.Node), RootIndex(candidate.Node), candidate.Quality)
+            : null;
+
     private int Depth(int node) => _nodes.View(node).Depth;
 
     private int ExplicitPotionUses(int node)
@@ -1571,7 +1607,7 @@ internal sealed partial class BeamSolver
     private void TightenIncumbent(in Battle state, in ScoreFeatures features, in RouteKey key,
         bool admissible)
     {
-        if (_effectivePotionPolicy is not (PotionUseMode.Disabled or PotionUseMode.Smart))
+        if (_prioritizeGrowthOnVictory || _effectivePotionPolicy is not (PotionUseMode.Disabled or PotionUseMode.Smart))
             return;
         if (_bound == null || !key.Won || key.TheftLossRank != 0 || features.ProjectedDeathSaveUseCount > 0)
             return;
@@ -1661,6 +1697,15 @@ internal sealed partial class BeamSolver
                     bounded,
                     allowTurnTieBound: goalTiesSettled,
                     pruneEqualHp: pruneEqualHp && !values.HasRisk);
+            }
+            // An expensive potion may still save HP the player prefers to keep. Its cumulative
+            // damage cannot decrease, so a branch already at the potion-free loss offers no saving.
+            if (incumbentPrune && _options.TrackPotionAlternative
+                && _potionFreeVictoryHpLost is { } potionFreeLoss
+                && pool.State(read).Counter(Counter.CumulativeHpLost) < potionFreeLoss
+                && _scorer.MeasurePotions(pool.State(read)).ExplicitUseCount > 0)
+            {
+                incumbentPrune = false;
             }
             if (!incumbentPrune)
             {

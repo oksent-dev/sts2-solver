@@ -257,7 +257,10 @@ internal static partial class CombatSessionController
             run.TurnSetupChoices,
             run.SetupPlayStamp,
             CapacityDroppedRegions: run.Outcome.CapacityDroppedRegions,
-            PotionsUsedSoFar: PotionsUsedSoFar());
+            PotionsUsedSoFar: PotionsUsedSoFar())
+        {
+            PotionAlternative = run.PotionAlternative,
+        };
         _turnSetupResult = result;
         _latestResult = result;
         _latestStamp = result.Stamp;
@@ -404,6 +407,7 @@ internal static partial class CombatSessionController
             SetupPlayStamp = null,
             IsContinuationSetup = true,
             Reason = "turn_setup_continuation",
+            PotionAlternative = null,
             PotionsUsedSoFar = PotionsUsedSoFar(),
             BattleHpLostSoFar = BattleHpLostSoFar(),
         };
@@ -598,6 +602,12 @@ internal static partial class CombatSessionController
     {
         code = "";
         reason = "";
+        if (TryPauseForPotionChoice(result))
+        {
+            code = PotionChoicePause;
+            reason = _pauseReason!;
+            return true;
+        }
         CombatRouteOutcome outcome = result.Outcome;
 #if STS2_SOLVER_TESTING
         if (CombatControllerTestHooks.ForceProjectedDeathTurnSetup)

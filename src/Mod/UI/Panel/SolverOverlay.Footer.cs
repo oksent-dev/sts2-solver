@@ -11,7 +11,8 @@ internal readonly record struct SolverFooterKey(bool Visible, string Text, Solve
 
 /// <summary>The whole footer for one snapshot; <see cref="SolverOverlay.FooterFor"/> builds it.</summary>
 internal readonly record struct SolverFooterState(SolverFooterKey Search, SolverFooterKey Restart,
-    SolverFooterKey ExecuteTurn, SolverFooterKey ExecuteCombat, SolverFooterKey Stop);
+    SolverFooterKey ExecuteTurn, SolverFooterKey ExecuteCombat, SolverFooterKey Stop,
+    SolverFooterKey PotionPlan);
 
 internal sealed partial class SolverOverlay
 {
@@ -25,6 +26,7 @@ internal sealed partial class SolverOverlay
     private Button? _executeTurnButton;
     private Button? _executeCombatButton;
     private Button? _stopButton;
+    private Button? _potionPlanButton;
     private readonly Dictionary<Button, (string? Text, SolverButtonStyle Style, string? Tooltip)> _rendered = [];
     private bool _syncingAutoSearchSwitch;
     private bool _syncingAutoExecuteSwitch;
@@ -76,10 +78,12 @@ internal sealed partial class SolverOverlay
         _executeCombatButton.Pressed += OnExecuteCombatPressed;
         _stopButton = CreateFooterButton("StopExecutionButton", "action.stop_play", 112);
         _stopButton.Pressed += OnStopPressed;
+        _potionPlanButton = CreateFooterButton("PotionPlanButton", "action.play_with_potions", 132);
+        _potionPlanButton.Pressed += OnPotionPlanPressed;
 
         _memoryBar = new SolverMemoryBar { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _actionBar = new SolverActionBar(autoSearch, _searchButton, _restartButton, autoExecute, _executeTurnButton,
-            _executeCombatButton, _stopButton, _memoryBar);
+            _executeCombatButton, _stopButton, _potionPlanButton, _memoryBar);
         return _actionBar;
     }
 
@@ -140,6 +144,12 @@ internal sealed partial class SolverOverlay
         ModLog.Info($"[Sts2Solver] UI_ACTION action={(searching ? "play_best_plan" : "execute_combat")} accepted={accepted}");
     }
 
+    private void OnPotionPlanPressed()
+    {
+        bool accepted = CombatUiCommands.Instance.ExecutePotionAlternative();
+        ModLog.Info($"[Sts2Solver] UI_ACTION action=play_potion_alternative accepted={accepted}");
+    }
+
     private void OnStopPressed()
     {
         bool accepted = CombatUiCommands.Instance.StopExecution();
@@ -150,6 +160,7 @@ internal sealed partial class SolverOverlay
     {
         if (_searchButton == null || _restartButton == null || _executeTurnButton == null
             || _executeCombatButton == null || _stopButton == null || _actionBar == null
+            || _potionPlanButton == null
             || _autoSearchSwitch == null || _autoExecuteSwitch == null || _autoExecuteGroup == null)
         {
             return;
@@ -174,9 +185,10 @@ internal sealed partial class SolverOverlay
         Apply(_executeTurnButton, footer.ExecuteTurn);
         Apply(_executeCombatButton, footer.ExecuteCombat);
         Apply(_stopButton, footer.Stop);
+        Apply(_potionPlanButton, footer.PotionPlan);
         _actionBar.Refresh(new SolverActionBarState(_collapsed, footer.Search.Visible,
             footer.Restart.Visible, footer.ExecuteTurn.Visible, footer.ExecuteCombat.Visible,
-            footer.Stop.Visible));
+            footer.Stop.Visible, footer.PotionPlan.Visible));
         _memoryBar?.Apply(snapshot.Memory, snapshot.Search, snapshot.LastSearchMemoryPeakBytes);
     }
 
@@ -267,7 +279,12 @@ internal sealed partial class SolverOverlay
                     : SolverText.Get("ui.play_the_route_automatically_until_combat_ends")));
             stop = hidden;
         }
-        return new SolverFooterState(search, restart, executeTurn, executeCombat, stop);
+        SolverFooterKey potionPlan = !executing && !snapshot.IsSearching
+            && snapshot.PotionAlternativeHpSaved is > 0 and { } hpSaved
+            ? new(true, SolverText.Format("action.play_with_potions", hpSaved), SolverButtonStyle.Secondary,
+                false, SolverText.Get("ui.play_potion_alternative"))
+            : hidden;
+        return new SolverFooterState(search, restart, executeTurn, executeCombat, stop, potionPlan);
     }
 
     private void Apply(Button button, SolverFooterKey key)

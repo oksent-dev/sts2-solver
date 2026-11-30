@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "Gioco automatico in pausa. Scegli un percorso.",
   "ui.logging_has_not_initialized": "La registrazione non è stata inizializzata",
   "ui.log_packaging_did_not_complete": "L'impacchettamento del registro non è stato completato",
   "ui.export_mod_logs": "Esportare i registri Mod",
@@ -66,6 +67,7 @@
   "ui.execution_paused": "Esecuzione in pausa",
   "ui.current_route_summary": "Riepilogo del piano d'azione attuale",
   "ui.execution_complete": "Esecuzione completata",
+  "action.play_with_potions": "Gioca con pozioni (risparmia {0} PF)",
   "action.play_turn": "Gioca turno",
   "ui.plan_ready": "Piano pronto",
   "ui.plan_reused": "Piano riutilizzato",
@@ -345,6 +347,7 @@
   "ui.start_a_new_search_from_the_current_situation": "Avviare una nuova ricerca dalla situazione attuale.",
   "ui.stop_searching_and_keep_the_route_found_so_far": "Smettere di cercare e conservare il piano d'azione trovato finora.",
   "ui.stop_search_and_play_best_plan": "Interrompi la ricerca e gioca il piano migliore trovato finora.",
+  "ui.play_potion_alternative": "Gioca il percorso vincente che risparmia PF con le pozioni.",
   "ui.play_this_turn_using_the_route": "Gioca questo turno seguendo il piano.",
   "ui.play_the_route_automatically_until_combat_ends": "Esegue automaticamente il piano fino alla fine della battaglia.",
   "ui.stop_automatic_play_after_the_current_action_finishes": "Interrompe il gioco automatico al termine dell’azione in corso.",

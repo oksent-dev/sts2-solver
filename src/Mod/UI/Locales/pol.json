@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "Autorozgrywanie wstrzymane. Wybierz trasę.",
   "ui.logging_has_not_initialized": "Rejestrowanie nie zostało zainicjowane",
   "ui.log_packaging_did_not_complete": "Pakowanie kłód nie zostało ukończone",
   "ui.export_mod_logs": "Eksportuj dzienniki modów",
@@ -66,6 +67,7 @@
   "ui.execution_paused": "Wykonywanie wstrzymane",
   "ui.current_route_summary": "Podsumowanie bieżącego planu działania",
   "ui.execution_complete": "Wykonanie zakończone",
+  "action.play_with_potions": "Rozegraj z miksturami (oszczędź {0} HP)",
   "action.play_turn": "Rozegraj turę",
   "ui.plan_ready": "Plan gotowy",
   "ui.plan_reused": "Ponownie użyto planu",
@@ -345,6 +347,7 @@
   "ui.start_a_new_search_from_the_current_situation": "Rozpocznij nowe wyszukiwanie od bieżącej sytuacji.",
   "ui.stop_searching_and_keep_the_route_found_so_far": "Przestań szukać i zachowaj znaleziony dotychczas plan działania.",
   "ui.stop_search_and_play_best_plan": "Zatrzymaj wyszukiwanie i rozegraj najlepszy znaleziony dotąd plan.",
+  "ui.play_potion_alternative": "Rozegraj zwycięską trasę, która oszczędza HP dzięki miksturom.",
   "ui.play_this_turn_using_the_route": "Rozgrywa tę turę zgodnie z planem.",
   "ui.play_the_route_automatically_until_combat_ends": "Automatycznie wykonuje plan do końca walki.",
   "ui.stop_automatic_play_after_the_current_action_finishes": "Zatrzymuje automatyczną grę po zakończeniu bieżącego działania.",

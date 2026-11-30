@@ -341,6 +341,7 @@ internal static class SolverPanelText
                 "death_turn" => SolverText.Format("ui.turn_is_projected_to_be_fatal_playing_paused", turn),
                 "live_end_turn_risk" => SolverText.Get("ui.the_live_end_turn_check_found_a_risk_playing_paused"),
                 "no_survival" => SolverText.Get("ui.no_surviving_route_playing_paused"),
+                "potion_choice" => SolverText.Get("ui.choose_potion_plan"),
                 "stopped" => SolverText.Get("ui.search_stopped"),
                 null => SolverText.Get("ui.playing_paused"),
                 _ => SolverText.Format("ui.playing_paused_reason", code),

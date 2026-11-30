@@ -82,6 +82,8 @@ internal static class CombatSearchCoordinator
             ? new SortedDictionary<string, int>(drops, StringComparer.Ordinal)
             : null;
         SearchInterimResult? bestComplete = resume?.BestComplete;
+        PotionRouteOption? potionAlternative = resume?.PotionAlternative;
+        int? potionFreeVictoryHpLost = resume?.PotionFreeVictoryHpLost;
         // The best selectable victory so far, handed to every later member as its starting pruning
         // bound. A resumed search starts without one.
         SearchIncumbent? bestIncumbent = null;
@@ -126,6 +128,8 @@ internal static class CombatSearchCoordinator
                 AggressivePowerCommitment = member.Retention == SearchRetention.Power,
                 Potions = policies[index],
                 AuditPotionPolicy = potionPhase,
+                TrackPotionAlternative = potionPhase && plan.OfferPotionAlternative,
+                PotionFreeVictoryHpLost = potionFreeVictoryHpLost,
                 IncumbentSeed = bestIncumbent,
                 Progress = progress,
             };
@@ -143,6 +147,11 @@ internal static class CombatSearchCoordinator
             }
             token.ThrowIfCancellationRequested();
             BeamResult? beam = measurement.Beam;
+            if (beam?.PotionAlternative is { } alternate
+                && (potionAlternative is null || alternate.Quality.IsBetterThan(potionAlternative.Quality)))
+            {
+                potionAlternative = alternate;
+            }
             if (beam == null && measurement.Status == "cancelled") cancelled = true;
             else if (beam == null && measurement.Status is not ("ok" or "none" or "memory"))
                 error = measurement.Error ?? measurement.Status;
@@ -268,6 +277,7 @@ internal static class CombatSearchCoordinator
                     expanded, [.. logs], null)
                 {
                     Completion = SearchCompletionKind.Adopted,
+                    PotionAlternative = potionAlternative,
                     Adoption = adoption,
                     OnlyDeathRoutes = chosenOnlyDeath,
                     SearchThreads = initial.Options.SearchThreads,
@@ -300,6 +310,12 @@ internal static class CombatSearchCoordinator
                     BeamSolver.Candidate candidate = quality.AssessResult(initial.Battles, beam,
                         token, ValidationExpired, out Outcome outcome, out int rawHpLost, out bool meetsGoal,
                         out SearchIncumbent? memberBound);
+                    if (plan.OfferPotionAlternative && outcome == Outcome.Victory
+                        && candidate is { ExplicitPotionUseCount: 0, ProjectedDeathSaveUseCount: 0 }
+                        && (potionFreeVictoryHpLost is null || rawHpLost < potionFreeVictoryHpLost.Value))
+                    {
+                        potionFreeVictoryHpLost = rawHpLost;
+                    }
                     hpLost = rawHpLost;
                     potionCount = candidate.ExplicitPotionUseCount;
                     memberStatus = outcome == Outcome.Victory ? CombatSearchStatus.Victory
@@ -418,6 +434,7 @@ internal static class CombatSearchCoordinator
                 : SearchCompletionKind.Completed,
             SearchThreads = initial.Options.SearchThreads,
             ResumeMerge = resumeMerge,
+            PotionAlternative = potionAlternative,
             // The verdict belongs to the route the request returns: a kept stopped result carries
             // its own, otherwise the selected candidate decides. The last progress preview is not a
             // verdict: it is whatever the last member held at its last checkpoint.
@@ -448,6 +465,8 @@ internal static class CombatSearchCoordinator
                     BestIndex = bestIndex,
                     BestOutcome = bestOutcome,
                     BestComplete = bestComplete,
+                    PotionAlternative = potionAlternative,
+                    PotionFreeVictoryHpLost = potionFreeVictoryHpLost,
                     CapacityDrops = capacityDrops,
                     ExpandedNodes = expanded,
                     OnlyDeathRoutes = chosenOnlyDeath,
@@ -465,6 +484,7 @@ internal static class CombatSearchCoordinator
                 OnlyDeathRoutes = chosenOnlyDeath,
                 SearchThreads = initial.Options.SearchThreads,
                 Resume = continuation,
+                PotionAlternative = potionAlternative,
                 CapacityDroppedRegions = SnapshotCapacityDrops(capacityDrops),
             };
         }

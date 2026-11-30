@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "已暫停自動執行，請選擇路線。",
   "ui.logging_has_not_initialized": "日誌尚未初始化",
   "ui.log_packaging_did_not_complete": "日誌打包未完成",
   "ui.export_mod_logs": "匯出Mod日誌",
@@ -66,6 +67,7 @@
   "ui.execution_paused": "已暫停執行",
   "ui.current_route_summary": "目前路線摘要",
   "ui.execution_complete": "執行完成",
+  "action.play_with_potions": "使用藥水執行（少損失 {0} 生命）",
   "action.play_turn": "執行本回合",
   "ui.plan_ready": "方案就緒",
   "ui.plan_reused": "方案已沿用",
@@ -345,6 +347,7 @@
   "ui.start_a_new_search_from_the_current_situation": "從當前局面重新開始搜尋。",
   "ui.stop_searching_and_keep_the_route_found_so_far": "停止搜尋，保留已找到的路線。",
   "ui.stop_search_and_play_best_plan": "停止搜尋，立即執行目前找到的最佳路線。",
+  "ui.play_potion_alternative": "執行使用藥水以減少戰損的獲勝路線。",
   "ui.play_this_turn_using_the_route": "依路線打完這一回合。",
   "ui.play_the_route_automatically_until_combat_ends": "依路線自動出牌，直到戰鬥結束。",
   "ui.stop_automatic_play_after_the_current_action_finishes": "當前動作完成後，停止自動出牌。",

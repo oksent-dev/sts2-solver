@@ -77,7 +77,8 @@ internal static class CombatSearchRunner
         SearchPlan plan = resumePlan
             ?? profile.ToSearchPlan(searchCase.Options.SearchMemoryBudgetBytes,
                 combat.Encounter?.RoomType == RoomType.Boss,
-                combat.Encounter?.RoomType == RoomType.Elite, combat.RunState.CurrentActIndex);
+                combat.Encounter?.RoomType == RoomType.Elite, combat.RunState.CurrentActIndex)
+                with { OfferPotionAlternative = true };
 #if STS2_SOLVER_TESTING
         if (CombatControllerTestHooks.SearchMillisecondsPerWidthForTest is { } fastMilliseconds)
             plan = plan with { MillisecondsPerWidth = fastMilliseconds };
@@ -181,6 +182,7 @@ internal static class CombatSearchRunner
             null, null)
         {
             RequestPlan = plan,
+            PotionAlternative = ReplayPotionAlternative(searchCase, outcome, planResult),
         };
 
         CombatSearchRun RouteFailed(string detail, string code)
@@ -285,7 +287,8 @@ internal static class CombatSearchRunner
         };
         SearchPlan plan = profile.ToSearchPlan(searchCase.Options.SearchMemoryBudgetBytes,
             combat.Encounter?.RoomType == RoomType.Boss,
-            combat.Encounter?.RoomType == RoomType.Elite, combat.RunState.CurrentActIndex);
+            combat.Encounter?.RoomType == RoomType.Elite, combat.RunState.CurrentActIndex)
+            with { OfferPotionAlternative = true };
 #if STS2_SOLVER_TESTING
         if (CombatControllerTestHooks.SearchMillisecondsPerWidthForTest is { } fastMilliseconds)
             plan = plan with { MillisecondsPerWidth = fastMilliseconds };
@@ -371,6 +374,7 @@ internal static class CombatSearchRunner
             SetupStartRoot = startRoot,
             TurnSetupChoices = choices,
             SetupPlayStamp = playStamp,
+            PotionAlternative = ReplayPotionAlternative(searchCase, outcome, planResult),
         };
 
         async ValueTask<SearchMemberMeasurement> RunMember(SearchCase member, SearchStorage shared,
@@ -406,6 +410,66 @@ internal static class CombatSearchRunner
             return new SearchMemberMeasurement(result.Beam, result.Status, result.Error,
                 result.ElapsedMilliseconds, result.ManagedHeapPeakBytes,
                 result.WorkingSetPeakBytes);
+        }
+    }
+
+    private static CombatPotionChoice? ReplayPotionAlternative(SearchCase searchCase,
+        CombatSearchResult outcome, CombatRoutePlan primary)
+    {
+        if (outcome.PotionAlternative is not { } alternative || !primary.Victory
+            || primary.Actions.Length == 0 || primary.Actions.Any(IsPotionAction)
+            || alternative.Quality.HpLost >= primary.Outcome.ProjectedBattleHpLost)
+        {
+            return null;
+        }
+        Battle primaryEnd = primary.Actions[^1].After;
+        if (primaryEnd.Counter(Counter.AutomaticPotionUseCount)
+            != primary.Root.Counter(Counter.AutomaticPotionUseCount))
+        {
+            return null;
+        }
+        if (searchCase.Options.Scorer?.RulesForCodec.PrioritizeGrowthOnVictory == true
+            && alternative.Quality.PriorityGrowthCount < primary.Outcome.GrowthGained.Sum(gain => gain.Count))
+        {
+            return null;
+        }
+
+        try
+        {
+            if ((uint)alternative.RootIndex >= (uint)searchCase.Battles.Length)
+                throw new InvalidDataException("药水备选路线的根索引无效。");
+            ref readonly Battle root = ref searchCase.Battles[alternative.RootIndex];
+            ReplayedRoute route = ReplayedRoute.Build(in root, searchCase.Rules, alternative.Actions, expectedVictory: true);
+            CombatRoutePlan plan = CombatRoutePlan.FromReplay(route,
+                rootSetupChoices: searchCase.TurnSetupPlans?[alternative.RootIndex],
+                postCombatRelicHeal: searchCase.Options.Ordering?.PostCombatRelicHeal ?? default,
+                relicTargets: searchCase.Options.Scorer?.RulesForCodec.RelicCounterTargets);
+            if (plan.Actions.Length == 0 || plan.Actions[^1].After.Outcome != Outcome.Victory
+                || !plan.Actions.Any(IsPotionAction)
+                || plan.Outcome.ProjectedBattleHpLost != alternative.Quality.HpLost)
+            {
+                throw new InvalidDataException("药水备选路线的回放结果不符。");
+            }
+            if (plan.Actions[^1].After.Player.CurrentHp + plan.Outcome.PostCombatRelicHeal
+                < primaryEnd.Player.CurrentHp + primary.Outcome.PostCombatRelicHeal)
+            {
+                return null;
+            }
+            return new CombatPotionChoice(plan,
+                primary.Outcome.ProjectedBattleHpLost - plan.Outcome.ProjectedBattleHpLost,
+                CombatStateStamp.Capture(in root));
+        }
+        catch (InvalidDataException error) { return LogInvalidAlternative(error.Message); }
+        catch (InvalidOperationException error) { return LogInvalidAlternative(error.Message); }
+        catch (UnsupportedException error) { return LogInvalidAlternative(error.Message); }
+        catch (CapacityException error) { return LogInvalidAlternative(CombatFailureDetail.Capacity(error)); }
+
+        static bool IsPotionAction(ReplayedAction action) => action.Action.Kind == PlayerActionKind.UsePotion;
+
+        static CombatPotionChoice? LogInvalidAlternative(string detail)
+        {
+            ModLog.Warn($"[Sts2Solver] CONTROLLER_POTION_ALTERNATIVE_INVALID {detail}");
+            return null;
         }
     }
 

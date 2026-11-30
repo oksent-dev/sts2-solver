@@ -32,6 +32,9 @@ internal sealed record SearchPlan(int BaselineWidth, int NarrowWidth, int WideWi
     /// <summary>Wide continuous-gain supplement in the Allowed stage only.</summary>
     public bool ContinuousSetupStrategies { get; init; }
 
+    /// <summary>Retain a winning potion route for a player-facing choice.</summary>
+    public bool OfferPotionAlternative { get; init; }
+
     internal static bool IsLongEncounter(bool isBoss, bool isElite, int actIndex)
         => isBoss || isElite && actIndex == 2;
 }
@@ -155,4 +158,6 @@ internal sealed record CombatSearchResult(CombatSearchStatus Status, BeamResult?
     /// a request that did not resume.
     /// </summary>
     internal SearchResumeMerge? ResumeMerge { get; init; }
+
+    internal PotionRouteOption? PotionAlternative { get; init; }
 }

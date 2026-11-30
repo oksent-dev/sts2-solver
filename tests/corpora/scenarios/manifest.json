@@ -233,6 +233,18 @@
       "group": "controller"
     },
     {
+      "id": "potion_hp_choice",
+      "scenario": "potion_hp_choice",
+      "fixture": "potion-hp-choice",
+      "group": "controller"
+    },
+    {
+      "id": "potion_hp_choice_keep",
+      "scenario": "potion_hp_choice_keep",
+      "fixture": "potion-hp-choice",
+      "group": "controller"
+    },
+    {
       "id": "stop_then_recalc",
       "scenario": "stop_then_recalc",
       "group": "controller"
