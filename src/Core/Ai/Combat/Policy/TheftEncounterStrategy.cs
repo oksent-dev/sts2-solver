@@ -6,8 +6,33 @@ namespace Sts2Solver.Ai.Combat.Policy;
 
 internal enum GremlinGoldReward : byte { NotApplicable, AtRisk, Reduced }
 
+internal readonly record struct TheftProtectionRank(int EscapedEnemies, uint LootLoss)
+{
+    internal int CompareTo(TheftProtectionRank other)
+    {
+        int escape = EscapedEnemies.CompareTo(other.EscapedEnemies);
+        return escape != 0 ? escape : LootLoss.CompareTo(other.LootLoss);
+    }
+}
+
 internal static class TheftEncounterStrategy
 {
+    internal static int CountEscapes(in Battle battle)
+    {
+        int escaped = 0;
+        for (int index = 0; index < battle.EnemyCount; index++)
+            if ((battle.Enemies[index].Flags & EnemyFlags.Escaped) != 0)
+                escaped++;
+        return escaped;
+    }
+
+    internal static TheftProtectionRank ProtectionRank(in Battle battle, GremlinGoldReward reward)
+        => new(CountEscapes(in battle),
+            LootLossRank(Kernel.OutstandingStolenResource(in battle), LosesEncounterGold(reward, in battle)));
+
+    internal static uint LootLossRank(int outstanding, bool losesEncounterGold)
+        => ((uint)outstanding << 1) | (losesEncounterGold ? 1u : 0u);
+
     public static bool LosesEncounterGold(GremlinGoldReward reward, in Battle battle)
     {
         if (reward != GremlinGoldReward.AtRisk)

@@ -7,7 +7,6 @@
 // only saves for the next search.
 using System.Globalization;
 using Godot;
-using MegaCrit.Sts2.Core.Models;
 using Sts2Solver.Import;
 
 namespace Sts2Solver;
@@ -258,16 +257,7 @@ internal sealed partial class SolverPotionStrategyPage : VBoxContainer, ISolverS
             CustomMinimumSize = new Vector2(0, RowHeight),
         };
         row.AddThemeConstantOverride("separation", SolverUiTokens.Spacing.Sm);
-        TextureRect icon = new()
-        {
-            Name = "PotionIcon",
-            Texture = PotionImage(potion.PotionId),
-            CustomMinimumSize = new Vector2(IconSize, IconSize),
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
+        TextureRect icon = SolverUiTokens.CreatePotionIcon(potion.PotionId, IconSize);
         row.AddChild(icon);
         Label title = SolverUiTokens.CreateLabel(
             $"#{potion.Slot + 1} {CombatDisplayNames.PotionTitle(potion.PotionId)}",
@@ -412,10 +402,6 @@ internal sealed partial class SolverPotionStrategyPage : VBoxContainer, ISolverS
         => row.Edit.AddThemeColorOverride("font_color", !row.Edit.Editable || row.Edit.Text.Trim() == "0"
             ? SolverUiTokens.Palette.TextMuted
             : SolverUiTokens.Palette.TextPrimary);
-
-    private static Texture2D PotionImage(string nativeId)
-        => ModelDb.All.OfType<PotionModel>().FirstOrDefault(potion => potion.Id.Entry == nativeId)?.Image
-            ?? throw new InvalidDataException($"找不到药水 {nativeId} 的图标。");
 
     private sealed class PotionRow(int slot, string potionId, bool canAssign, bool fixedThreshold,
         TextureRect icon, Label title, LineEdit edit, CheckBox disabled)

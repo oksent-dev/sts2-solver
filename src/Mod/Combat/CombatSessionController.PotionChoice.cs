@@ -1,4 +1,5 @@
 using Sts2Solver.Ai.Combat.Policy;
+using Sts2Solver.Import;
 using Sts2Solver.Simulation.Combat;
 
 namespace Sts2Solver;
@@ -51,6 +52,8 @@ internal static partial class CombatSessionController
 
     private static bool PotionAlternativeAllowed(CombatPotionChoice alternative)
     {
+        if (alternative.RequiresEscapePermission && _theftPolicy == SearchTheftPolicy.PreserveResources)
+            return false;
         SolverPotionSettings settings = SolverSettings.Current.Search.Potions;
         if (settings.DefaultMode == PotionUseMode.Smart && settings.Directives.Length == 0)
             return true;

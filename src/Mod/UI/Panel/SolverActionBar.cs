@@ -18,7 +18,8 @@ internal sealed partial class SolverActionBar : VBoxContainer
     private readonly Button _executeTurn;
     private readonly Button _executeCombat;
     private readonly Button _stop;
-    private readonly Button _potionPlan;
+    private readonly HFlowContainer _potionPlanRow;
+    private string[] _potionIds = [];
     private readonly Control _memory;
 
     public SolverActionBar(Control autoSearch, Button search, Button restart, Control autoExecute, Button executeTurn,
@@ -33,7 +34,6 @@ internal sealed partial class SolverActionBar : VBoxContainer
         _executeTurn = executeTurn;
         _executeCombat = executeCombat;
         _stop = stop;
-        _potionPlan = potionPlan;
         _memory = memory;
         GridContainer actions = new()
         {
@@ -49,7 +49,19 @@ internal sealed partial class SolverActionBar : VBoxContainer
         actions.AddChild(autoExecute);
         actions.AddChild(CreateGroup("ExecuteKeys", executeTurn, executeCombat, stop));
         AddChild(actions);
-        AddChild(potionPlan);
+        _potionPlanRow = new HFlowContainer
+        {
+            Name = "PotionPlanRow",
+            Alignment = FlowContainer.AlignmentMode.Center,
+            MouseFilter = MouseFilterEnum.Pass,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            Visible = false,
+        };
+        _potionPlanRow.AddThemeConstantOverride("h_separation", SolverUiTokens.Spacing.Sm);
+        _potionPlanRow.AddThemeConstantOverride("v_separation", SolverUiTokens.Spacing.Xs);
+        potionPlan.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _potionPlanRow.AddChild(potionPlan);
+        AddChild(_potionPlanRow);
         _memoryRow = new HBoxContainer { Name = "MemoryRow", MouseFilter = MouseFilterEnum.Pass };
         _memoryRow.AddThemeConstantOverride("separation", SolverUiTokens.Spacing.Sm);
         _memoryRow.AddChild(memory);
@@ -58,16 +70,37 @@ internal sealed partial class SolverActionBar : VBoxContainer
 
     public bool MemoryRowVisible => _memoryRow.Visible;
 
-    public void Refresh(SolverActionBarState state)
+    public void Refresh(SolverActionBarState state, string[]? potionIds = null)
     {
         _search.Visible = state.SearchVisible;
         _restart.Visible = state.RestartVisible;
         _executeTurn.Visible = state.ExecuteTurnVisible;
         _executeCombat.Visible = state.ExecuteCombatVisible;
         _stop.Visible = state.StopVisible;
-        _potionPlan.Visible = state.PotionPlanVisible;
+        _potionPlanRow.Visible = state.PotionPlanVisible;
+        if (state.PotionPlanVisible)
+            RefreshPotionIcons(potionIds ?? []);
         _memoryRow.Visible = !state.Collapsed;
         _memory.Visible = !state.Collapsed;
+    }
+
+    private void RefreshPotionIcons(string[] potionIds)
+    {
+        if (_potionIds.SequenceEqual(potionIds))
+            return;
+        for (int index = _potionPlanRow.GetChildCount() - 1; index > 0; index--)
+        {
+            Node icon = _potionPlanRow.GetChild(index);
+            _potionPlanRow.RemoveChild(icon);
+            icon.QueueFree();
+        }
+        for (int index = 0; index < potionIds.Length; index++)
+        {
+            TextureRect icon = SolverUiTokens.CreatePotionIcon(potionIds[index], 28, showName: true);
+            icon.Name = $"PotionIcon{index}";
+            _potionPlanRow.AddChild(icon);
+        }
+        _potionIds = potionIds;
     }
 
     private static HBoxContainer CreateGroup(string name, params Control[] keys)

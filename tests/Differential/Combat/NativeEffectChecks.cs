@@ -149,12 +149,7 @@ internal static class NativeEffectChecks
             else if (fields is ["potion-hp-choice", var savedHp])
             {
                 SearchCase search = Compile();
-                SearchPlan plan = new(12, 8, 16, 12, 256 * 1024 * 1024)
-                {
-                    MillisecondsPerWidth = 100,
-                    NodesPerWidth = 16_000,
-                    OfferPotionAlternative = true,
-                };
+                SearchPlan plan = PotionChoicePlan();
                 CombatSearchResult result = Solve(search, plan);
                 if (result.Beam is not { BestIsVictory: true } baseline
                     || baseline.BestRoute.Any(action => action.Kind == PlayerActionKind.UsePotion)
@@ -177,6 +172,46 @@ internal static class NativeEffectChecks
                 if (protectedResult.PotionAlternative != null || protectedResult.Beam is not { BestIsVictory: true })
                     throw new InvalidDataException("Protected bottle was offered or the baseline was lost.");
                 var replay = ReplayedRoute.Build(current, rules, alternative.Actions, true);
+                foreach (var step in replay.Actions)
+                    Execute(step);
+            }
+            else if (fields is ["potion-theft-choice", var policyName, var normalLoss, var potionLoss, var escapes])
+            {
+                SearchTheftPolicy policy = Enum.Parse<SearchTheftPolicy>(policyName);
+                SearchCase search = Compile(Policy() with { TheftPolicy = policy });
+                if (search.Options.Scorer!.RulesForCodec.PreferCapturingThieves
+                    != (policy == SearchTheftPolicy.PreserveResources))
+                    throw new InvalidDataException("Theft capture policy did not survive the request round trip.");
+                CombatSearchResult result = Solve(search, PotionChoicePlan());
+                if (result.Beam is not { BestIsVictory: true } baseline
+                    || baseline.BestRoute.Any(action => action.Kind == PlayerActionKind.UsePotion)
+                    || result.PotionAlternative is not { } alternative)
+                {
+                    throw new InvalidDataException("Expected two victories and the smart potion-free route.");
+                }
+                var normal = ReplayedRoute.Build(current, rules, baseline.BestRoute, true);
+                var replay = ReplayedRoute.Build(current, rules, alternative.Actions, true);
+                bool escaped = bool.Parse(escapes);
+                int baselineDamage = normal.Actions[^1].After.Counter(Counter.CumulativeHpLost);
+                int potionDamage = replay.Actions[^1].After.Counter(Counter.CumulativeHpLost);
+                int baselineEscapes = TheftEncounterStrategy.CountEscapes(normal.Actions[^1].After);
+                int potionEscapes = TheftEncounterStrategy.CountEscapes(replay.Actions[^1].After);
+                if (baselineDamage != int.Parse(normalLoss, CultureInfo.InvariantCulture)
+                    || potionDamage != int.Parse(potionLoss, CultureInfo.InvariantCulture)
+                    || potionDamage != alternative.Quality.HpLost
+                    || (baselineEscapes > 0) != escaped
+                    || (potionEscapes > 0) != escaped)
+                {
+                    throw new InvalidDataException(
+                        $"Theft potion choice: base={baselineDamage}/{baselineEscapes}, potion={potionDamage}/{potionEscapes}.");
+                }
+                // Fixtures with an owned card in the draw pile exercise a real theft and return.
+                if (request.Cards.Any(card => card.TreatAsDeckCard)
+                    && (!replay.Actions.Any(step => step.After.Counter(Counter.OutstandingStolenCards) > 0)
+                        || replay.Actions[^1].After.Counter(Counter.OutstandingStolenCards) != 0))
+                {
+                    throw new InvalidDataException("The potion capture did not recover the stolen deck card.");
+                }
                 foreach (var step in replay.Actions)
                     Execute(step);
             }
@@ -297,6 +332,13 @@ internal static class NativeEffectChecks
         return 0;
 
         SearchPolicy Policy() => SearchPolicyOverrides.ApplyOverrides(SearchPolicyCapture.Capture(state, player), request, player);
+
+        static SearchPlan PotionChoicePlan() => new(12, 8, 16, 12, 256 * 1024 * 1024)
+        {
+            MillisecondsPerWidth = 100,
+            NodesPerWidth = 16_000,
+            OfferPotionAlternative = true,
+        };
 
         static CombatSearchResult Solve(SearchCase search, SearchPlan plan)
             => CombatSearchCoordinator.RunAsync(new(search, plan), new(), (member, storage, token) =>

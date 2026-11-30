@@ -453,6 +453,7 @@ internal sealed partial class BeamSolver
     private readonly Scorer _scorer;
     private readonly bool _zeroGrowthBudget;
     private readonly bool _prioritizeGrowthOnVictory;
+    private readonly bool _preferCapturingThieves;
     private readonly int _relicCreditCeiling;
     private readonly bool _hasRelicTargets;
     private readonly RouteOrdering _ordering;
@@ -661,6 +662,8 @@ internal sealed partial class BeamSolver
         _preservePotionCostOpportunities = _bound?.RequireCertifiedHealingProof ?? false;
         _effectivePotionPolicy = options.EffectivePotionPolicy;
         _theftPolicy = options.TheftPolicy;
+        _preferCapturingThieves = _theftPolicy == TheftPolicy.PreserveResources
+            && rootScore.PreferCapturingThieves;
         _auditPotionPolicy = options.AuditPotionPolicy;
         _initialPlayerTurn = options.InitialPlayerTurn;
         _powerCommitments = options.PowerCommitments is { Rules.Length: > 0 } catalog ? catalog : null;
@@ -886,8 +889,13 @@ internal sealed partial class BeamSolver
             {
                 if (features.ExplicitPotionUseCount > 0)
                 {
+                    TheftProtectionRank theft = _theftPolicy == TheftPolicy.PreserveResources
+                        ? new(_preferCapturingThieves
+                            ? key.EscapedEnemies : TheftEncounterStrategy.CountEscapes(in state),
+                            key.TheftLossRank)
+                        : default;
                     PotionRouteQuality choice = new(features.CumulativePlayerHpLost,
-                        key.PriorityGrowthCount, features.ExplicitPotionUseCount);
+                        key.PriorityGrowthCount, features.ExplicitPotionUseCount, theft);
                     if (_bestPotionAlternative is not { } prior || choice.IsBetterThan(prior.Quality))
                         _bestPotionAlternative = (node, choice);
                 }
@@ -1307,7 +1315,8 @@ internal sealed partial class BeamSolver
         int ActionCount,
         int PotionHpCost = 0,
         int OptionalPotionPrice = 0,
-        int PriorityGrowthCount = 0)
+        int PriorityGrowthCount = 0,
+        int EscapedEnemies = 0)
     {
         /// <summary>
         /// Strategic HP deficit plus the HP-equivalent price of optional potions.
@@ -1359,7 +1368,8 @@ internal sealed partial class BeamSolver
             actionCount,
             potionHpCost,
             potionPrice,
-            won && _prioritizeGrowthOnVictory ? features.GrowthRewardCount : 0);
+            won && _prioritizeGrowthOnVictory ? features.GrowthRewardCount : 0,
+            won && _preferCapturingThieves ? TheftEncounterStrategy.CountEscapes(in state) : 0);
     }
 
     private int CompareRoutes(in RouteKey left, in RouteKey right) => CompareRouteKeys(left, right);
@@ -1373,6 +1383,8 @@ internal sealed partial class BeamSolver
         int comparison = right.Won.CompareTo(left.Won);
         if (comparison != 0) return comparison;
         comparison = (!left.Won && !left.Survives ? 1 : 0).CompareTo(!right.Won && !right.Survives ? 1 : 0);
+        if (comparison != 0) return comparison;
+        comparison = left.EscapedEnemies.CompareTo(right.EscapedEnemies);
         if (comparison != 0) return comparison;
         comparison = left.DeathSaveUseCount.CompareTo(right.DeathSaveUseCount);
         if (comparison != 0) return comparison;
@@ -1617,7 +1629,8 @@ internal sealed partial class BeamSolver
     {
         if (_prioritizeGrowthOnVictory || _effectivePotionPolicy is not (PotionUseMode.Disabled or PotionUseMode.Smart))
             return;
-        if (_bound == null || !key.Won || key.TheftLossRank != 0 || features.ProjectedDeathSaveUseCount > 0)
+        if (_bound == null || !key.Won || key.TheftLossRank != 0 || key.EscapedEnemies != 0
+            || features.ProjectedDeathSaveUseCount > 0)
             return;
         SearchIncumbent? candidate = _incumbent;
         if (IncumbentPolicy.TryTightenIncumbent(
@@ -1706,11 +1719,13 @@ internal sealed partial class BeamSolver
                     allowTurnTieBound: goalTiesSettled,
                     pruneEqualHp: pruneEqualHp && !values.HasRisk);
             }
-            // An expensive potion may still save HP the player prefers to keep. Its cumulative
-            // damage cannot decrease, so a branch already at the potion-free loss offers no saving.
+            // A potion may save HP without paying for itself in the default ranking. In theft
+            // fights, the lowest-damage no-potion route may have let a thief escape, so its damage
+            // cannot bound a potion route that still has a chance to catch the thief.
             if (incumbentPrune && _options.TrackPotionAlternative
-                && _potionFreeVictoryHpLost is { } potionFreeLoss
-                && pool.State(read).Counter(Counter.CumulativeHpLost) < potionFreeLoss
+                && (_theftPolicy == TheftPolicy.PreserveResources
+                    || _potionFreeVictoryHpLost is { } potionFreeLoss
+                        && pool.State(read).Counter(Counter.CumulativeHpLost) < potionFreeLoss)
                 && _scorer.MeasurePotions(pool.State(read)).ExplicitUseCount > 0)
             {
                 incumbentPrune = false;

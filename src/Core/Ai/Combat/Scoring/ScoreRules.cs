@@ -333,6 +333,9 @@ internal sealed class ScoreRules
     public required bool IgnoreGrowthRewards { get; init; }
 
     public required TheftPolicy? TheftPolicy { get; init; }
+
+    /// <summary>In the preserve policy, prefer capturing thieves even when they carry no loot.</summary>
+    public bool PreferCapturingThieves { get; init; }
     public GremlinGoldReward GremlinGoldReward { get; init; }
 
     public required int InitialEnemyCount { get; init; }

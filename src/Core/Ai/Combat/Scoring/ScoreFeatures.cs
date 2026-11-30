@@ -69,7 +69,8 @@ internal readonly record struct ScoreFeatures
     public int OutstandingStolenResource { get; init; }
     public bool LosesEncounterGold { get; init; }
     // Stolen resources take priority. At equal counts, prefer the full encounter reward.
-    public uint TheftLossRank => ((uint)OutstandingStolenResource << 1) | (LosesEncounterGold ? 1u : 0u);
+    public uint TheftLossRank
+        => TheftEncounterStrategy.LootLossRank(OutstandingStolenResource, LosesEncounterGold);
 
     /// <summary>
     /// <c>SimulatedCombatState.MinimumOutstandingStolenResource</c>: the part of the outstanding loot

@@ -42,6 +42,15 @@ internal static class PotionStageContracts
             && BeamSolver.CompareRouteKeys(losesBaseGold, losesStolenGold) < 0,
             "preserve stolen loot first, then the encounter gold before HP cost");
 
+        var capture = new PotionRouteQuality(4, 0, 1);
+        var escapesEmpty = new PotionRouteQuality(0, 0, 1, new TheftProtectionRank(1, 0));
+        var escapesWithLoot = escapesEmpty with { Theft = new TheftProtectionRank(1, 2) };
+        Assert(capture.IsBetterThan(escapesEmpty) && escapesEmpty.IsBetterThan(escapesWithLoot)
+            && !escapesWithLoot.IsBetterThan(capture),
+            "a potion victory preserves captures and loot before comparing damage");
+        Assert((escapesWithLoot with { Theft = default }).IsBetterThan(capture),
+            "permitting escape compares potion victories by savings");
+
         BeamSolver disabled = new(fixture.Rules, options with
         {
             Potions = options.Potions with { ForceAllDisabled = true },

@@ -659,9 +659,7 @@ internal static partial class CombatSessionController
         if (_theftPolicy == policy)
             return true;
         _theftPolicy = policy;
-        _continuationSource = null;
-        _pendingCompleteBaseline = null;
-        PublishSnapshot();
+        StrategySettingsChanged($"theft_policy={policy}");
         ModLog.Info($"[Sts2Solver] CONTROLLER_THEFT_POLICY policy={policy}");
         return true;
     }
@@ -675,7 +673,7 @@ internal static partial class CombatSessionController
         {
             _runPaused = false;
             _pauseCode = "stopped";
-            _pauseReason = "potion_policy_changed";
+            _pauseReason = "potion_choice_unavailable";
         }
         PublishSnapshot();
         ModLog.Info($"[Sts2Solver] CONTROLLER_STRATEGY_CHANGED {detail}");
