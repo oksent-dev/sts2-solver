@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "Автоигра приостановлена. Выберите вариант.",
   "ui.logging_has_not_initialized": "Регистрация не инициализирована",
   "ui.log_packaging_did_not_complete": "Упаковка бревен не завершена.",
   "ui.export_mod_logs": "Экспорт журналов модов",
@@ -67,6 +68,7 @@
   "ui.execution_paused": "Выполнение приостановлено",
   "ui.current_route_summary": "Краткое изложение текущего плана действий",
   "ui.execution_complete": "Выполнение завершено",
+  "action.play_with_potions": "Играть с зельями (сберечь {0} ОЗ)",
   "action.play_turn": "Играть ход",
   "ui.plan_ready": "План готов",
   "ui.plan_reused": "План использован повторно",
@@ -358,6 +360,7 @@
   "ui.start_a_new_search_from_the_current_situation": "Начать новый поиск из текущей ситуации.",
   "ui.stop_searching_and_keep_the_route_found_so_far": "Прекратите поиск и сохраните найденный план действий.",
   "ui.stop_search_and_play_best_plan": "Остановить поиск и разыграть лучший из найденных планов.",
+  "ui.play_potion_alternative": "Разыграть победный вариант, в котором зелья помогают сберечь ОЗ.",
   "ui.play_this_turn_using_the_route": "Выполняет текущий ход по плану.",
   "ui.play_the_route_automatically_until_combat_ends": "Автоматически выполняет план до конца боя.",
   "ui.stop_automatic_play_after_the_current_action_finishes": "Останавливает автоигру после завершения текущего действия.",

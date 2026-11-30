@@ -429,7 +429,8 @@ internal sealed partial class BeamSolver
         List<int> roots = _compactRoots;
         roots.Clear();
         int rootCapacity = (current?.Count ?? 0) + (next?.Count ?? 0) + (ended?.Count ?? 0)
-            + (turnFrontier?.Count ?? 0) + _rootNodeCount + 2 * _workspaces.Length + 4;
+            + (turnFrontier?.Count ?? 0) + _rootNodeCount + 2 * _workspaces.Length + 4
+            + (_bestPotionAlternative.HasValue ? 1 : 0);
         _storage.EnsureListCapacity(roots, rootCapacity, "compact-roots");
         current?.AppendNodes(roots);
         next?.AppendNodes(roots);
@@ -453,6 +454,8 @@ internal sealed partial class BeamSolver
         }
         if (_bestAudited is { } audited)
             AddRoot(roots, audited.Node);
+        if (_bestPotionAlternative is { } potionAlternative)
+            AddRoot(roots, potionAlternative.Node);
         int count = _nodes.Count;
         if (count == 0)
             return;
@@ -512,6 +515,8 @@ internal sealed partial class BeamSolver
         }
         if (_bestAudited is { } bestAudited)
             _bestAudited = bestAudited with { Node = RemapNode(map, bestAudited.Node) };
+        if (_bestPotionAlternative is { } bestPotion)
+            _bestPotionAlternative = (RemapNode(map, bestPotion.Node), bestPotion.Quality);
         CompactCommitments(live);
         CompactRoutingMetadata();
         _nodes.CompactProgressEnemyHighs();

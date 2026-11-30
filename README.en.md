@@ -71,11 +71,12 @@ Spire Solver searches faster in 118 of the 126 combats. Opening searches take 37
 - During a fight the solver panel at the top left shows search progress, the route for the whole fight and the step being executed; you can drag, resize and collapse it.
 - **Auto-search** is on by default and searches each turn. **Auto-play** is off by default; enable it to play automatically after a search finishes and continue through later turns. Both switches are saved, and Auto-play requires Auto-search. You can also press **Play turn** or **Play combat** manually. Stopping a search keeps its candidate without playing it; stopping execution switches Auto-play off.
 - During a search, **Play best plan** becomes available as soon as the solver has a candidate. It stops the search and starts playing the best route found so far.
+- If Smart potions keeps a bottle and another winning route takes less damage by using one, **Play with potions** shows the HP saved. Auto-play waits for your choice. **Play combat** uses the Smart route.
 - To follow a route by hand, enable the in-game play guide under Settings → Card play. It highlights the next card and its target, and shows potion, card selection, and end-turn steps. After stopping execution, you can resume the remaining route. Playing the planned actions by hand also updates its progress.
 - If a result differs from the prediction, a death is projected or an action cannot be performed, execution stops at once; press **Search again**, or confirm and press **Play combat** to continue.
 - Unsupported content (for example cards added by other Mods) is rejected instead of being played blindly.
 - It can be installed together with CombatSolver, but let only one of them execute each turn, or they get in each other's way.
-- **Settings** holds play speed, search tier, search parallelism and more; **Potions** sets how each potion is used, and **Growth** sets how much extra HP the solver may spend for each long-term gain outside the fight (for example Feed or Genetic Algorithm).
+- **Settings** holds play speed, search tier, search parallelism and more; **Potions** sets how each potion is used, and **Growth** sets how much extra HP the solver may spend for each long-term gain outside the fight (for example Feed or Genetic Algorithm). At the Act 1 and Act 2 bosses, winning routes prioritize enabled growth rewards regardless of this budget. Act 3 uses its regular policy.
 
 ## Feedback
 

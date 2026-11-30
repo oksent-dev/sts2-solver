@@ -103,6 +103,7 @@ internal static class CombatFailureReasonClassifier
             "death_turn" => new() { Kind = CombatReasonKind.DeathTurn },
             "live_end_turn_risk" => new() { Kind = CombatReasonKind.LiveEndTurnRisk },
             "no_survival" => new() { Kind = CombatReasonKind.NoSurvival },
+            "potion_choice" => null,
             _ => new() { Kind = CombatReasonKind.Unknown, Code = code, Detail = detail },
         };
     }

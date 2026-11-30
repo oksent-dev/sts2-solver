@@ -121,6 +121,10 @@ internal static partial class CombatControllerChecks
                 case "play_best_plan_in_run":
                     await PlayBestPlanAsync(host, Check, Action, activeRun: scenario == "play_best_plan_in_run");
                     break;
+                case "potion_hp_choice":
+                case "potion_hp_choice_keep":
+                    await PotionHpChoiceAsync(host, Check, Action, usePotion: scenario == "potion_hp_choice");
+                    break;
                 case "stop_then_recalc":
                     await StopThenRecalcAsync(host, Check, Action);
                     break;
@@ -746,6 +750,30 @@ internal static partial class CombatControllerChecks
         check("started_combat_execution", CombatUiStore.History.Any(entry => entry.Turn == ready.Turn
             && entry.IsDeploying && entry.CombatRunActive));
         check("auto_play_preference_unchanged", !Snapshot().AutoExecuteEnabled);
+    }
+
+    private static async Task PotionHpChoiceAsync(NGame host, Check check, Action action, bool usePotion)
+    {
+        check("manual_search", CombatSessionController.LeaveRunForTest(autoSearch: false));
+        await StartManualSearchAsync(host, action, waitCandidate: false);
+        check("run_armed", CombatSessionController.ArmRunForTest());
+        CombatUiSnapshot ready = await WaitAsync(host, static s => s.PauseCode == "potion_choice",
+            600, "potion choice pauses play");
+        check("waiting_before_actions", !ready.IsDeploying && !ready.CombatRunActive
+            && ready.LastSolverDeployedTurn == null);
+        check("saving_shown", ready.PotionAlternativeHpSaved == 4
+            && ready.Result is { Victory: true, ProjectedBattleHpLost: 4 });
+        if (usePotion)
+            await PressPanelButtonAsync(host, PanelButton.PotionPlan, "potion_plan");
+        else
+            await PressPanelButtonAsync(host, PanelButton.ExecuteCombat, "potion_free_plan");
+        action(usePotion ? "choose_potion" : "keep_potion");
+        CombatUiSnapshot deploying = await WaitAsync(host,
+            s => s.IsDeploying || CombatUiStore.History.Any(entry => entry.IsDeploying),
+            240, "chosen route deploys");
+        CombatUiSnapshot used = deploying.IsDeploying ? deploying
+            : CombatUiStore.History.First(entry => entry.IsDeploying);
+        check("chosen_route", used.RouteResult?.ProjectedBattleHpLost == (usePotion ? 0 : 4));
     }
 
     private static async Task StopThenRecalcAsync(NGame host, Check check, Action action)
@@ -4514,6 +4542,7 @@ internal static partial class CombatControllerChecks
         Search,
         Execute,
         ExecuteCombat,
+        PotionPlan,
         AutoSearchOn,
         AutoSearchOff,
         AutoExecuteOn,
@@ -4605,6 +4634,7 @@ internal static partial class CombatControllerChecks
                     PanelButton.Search => SearchKey(panel, Snapshot()),
                     PanelButton.Execute => ExecuteKey(panel, Snapshot()),
                     PanelButton.ExecuteCombat => panel.ExecuteCombatButtonForTest,
+                    PanelButton.PotionPlan => panel.PotionPlanButtonForTest,
                     PanelButton.AutoSearchOn or PanelButton.AutoSearchOff => panel.AutoSearchSwitchForTest,
                     PanelButton.AutoExecuteOn or PanelButton.AutoExecuteOff => panel.AutoExecuteSwitchForTest,
                     _ => throw new ArgumentOutOfRangeException(nameof(which)),

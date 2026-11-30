@@ -560,6 +560,8 @@ internal sealed partial class Scorer
             realizedLongTermResourceValue * ScoreWeights.LongTermResourceBeamValue,
             ScoreWeights.LongTermResourceBeamCap);
         score += (double)growthHpCredit * hpWeight;
+        if (_score.PrioritizeGrowthOnVictory && !dead)
+            score += (double)growthRewards.Total * _score.InitialPlayerMaxHp * hpWeight;
         RelicCounterGoals relicGoals = default;
         if (_relicTargets.Length != 0)
         {
@@ -3015,4 +3017,7 @@ internal sealed partial class Scorer
 
 /// <summary>The potion uses <see cref="Scorer.MeasurePotions"/> reads from a state.</summary>
 internal readonly record struct PotionUsage(int UseCount, int StrategicCost, int ExplicitStrategicCost,
-    int AutomaticUseCount);
+    int AutomaticUseCount)
+{
+    internal int ExplicitUseCount => UseCount - AutomaticUseCount;
+}

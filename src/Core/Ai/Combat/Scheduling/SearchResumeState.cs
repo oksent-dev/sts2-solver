@@ -25,6 +25,8 @@ internal sealed class SearchResumeState(
     internal int BestIndex { get; init; } = -1;
     internal Outcome BestOutcome { get; init; }
     internal SearchInterimResult? BestComplete { get; init; }
+    internal PotionRouteOption? PotionAlternative { get; init; }
+    internal int? PotionFreeVictoryHpLost { get; init; }
     internal SortedDictionary<string, int>? CapacityDrops { get; init; }
     internal long ExpandedNodes { get; init; }
 

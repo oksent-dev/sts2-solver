@@ -72,7 +72,7 @@ internal static partial class CombatSessionController
             if (!enabled)
                 StopExecutionCore();
             else if (_combatActive && _search == null && !_automaticSearchPaused && !_runPaused
-                && _latestResult != null)
+                && _latestResult is { } result && !TryPauseForPotionChoice(result))
                 ExecuteCombat();
         }
         PublishSnapshot();
@@ -325,7 +325,7 @@ internal static partial class CombatSessionController
         _automaticSearchPausedTurn = null;
         if (runCombat)
         {
-            if (wasPaused)
+            if (wasPaused && pause != PotionChoicePause)
                 _playerConfirmedTurn = CurrentTurn();
             _runCombat = true;
         }
@@ -670,6 +670,13 @@ internal static partial class CombatSessionController
     {
         _continuationSource = null;
         _pendingCompleteBaseline = null;
+        if (_pauseCode == PotionChoicePause && _latestResult?.PotionAlternative is { } alternative
+            && !PotionAlternativeAllowed(alternative))
+        {
+            _runPaused = false;
+            _pauseCode = "stopped";
+            _pauseReason = "potion_policy_changed";
+        }
         PublishSnapshot();
         ModLog.Info($"[Sts2Solver] CONTROLLER_STRATEGY_CHANGED {detail}");
     }

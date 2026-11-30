@@ -283,6 +283,9 @@ internal sealed class ScoreRules
     /// <summary>HP credit per realized growth reward.</summary>
     public GrowthValues GrowthBudgets { get; init; }
 
+    /// <summary>Rank growth rewards ahead of the HP cost among surviving victories.</summary>
+    public bool PrioritizeGrowthOnVictory { get; init; }
+
     /// <summary>
     /// <c>GrowthOpportunityTargets.RequiredRewards</c>: the bounded goals the HP-target stop must
     /// satisfy; empty when the root has no bounded growth target.

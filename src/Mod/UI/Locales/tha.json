@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "พักการเล่นอัตโนมัติแล้ว เลือกแผนที่ต้องการ",
   "ui.logging_has_not_initialized": "การบันทึกยังไม่ได้เริ่มต้น",
   "ui.log_packaging_did_not_complete": "การบรรจุบันทึกไม่เสร็จสมบูรณ์",
   "ui.export_mod_logs": "ส่งออกบันทึก Mod",
@@ -67,6 +68,7 @@
   "ui.execution_paused": "หยุดดำเนินการชั่วคราว",
   "ui.current_route_summary": "สรุปแผนปฏิบัติการปัจจุบัน",
   "ui.execution_complete": "การดำเนินการเสร็จสมบูรณ์",
+  "action.play_with_potions": "เล่นโดยใช้ยา (ประหยัด {0} HP)",
   "action.play_turn": "เล่นเทิร์นนี้",
   "ui.plan_ready": "แผนพร้อมแล้ว",
   "ui.plan_reused": "ใช้แผนเดิมต่อ",
@@ -358,6 +360,7 @@
   "ui.start_a_new_search_from_the_current_situation": "เริ่มการค้นหาใหม่จากสถานการณ์ปัจจุบัน",
   "ui.stop_searching_and_keep_the_route_found_so_far": "หยุดค้นหาและเก็บแผนปฏิบัติการไว้จนถึงตอนนี้",
   "ui.stop_search_and_play_best_plan": "หยุดค้นหาและเล่นตามแผนที่ดีที่สุดที่พบในขณะนี้",
+  "ui.play_potion_alternative": "เล่นตามแผนที่ชนะและเสีย HP น้อยลงด้วยการใช้ยา",
   "ui.play_this_turn_using_the_route": "เล่นเทิร์นนี้ตามแผน",
   "ui.play_the_route_automatically_until_combat_ends": "เล่นตามแผนโดยอัตโนมัติจนจบการต่อสู้",
   "ui.stop_automatic_play_after_the_current_action_finishes": "หยุดเล่นอัตโนมัติเมื่อการกระทำปัจจุบันเสร็จสิ้น",

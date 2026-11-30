@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "Jeu automatique en pause. Choisissez une route.",
   "ui.logging_has_not_initialized": "La journalisation n’a pas été initialisée",
   "ui.log_packaging_did_not_complete": "L’emballage des journaux n’a pas été terminé",
   "ui.export_mod_logs": "Exporter les journaux de modules",
@@ -67,6 +68,7 @@
   "ui.execution_paused": "Exécution en pause",
   "ui.current_route_summary": "Résumé du plan d'action actuel",
   "ui.execution_complete": "Exécution terminée",
+  "action.play_with_potions": "Jouer avec des potions ({0} PV économisés)",
   "action.play_turn": "Jouer le tour",
   "ui.plan_ready": "Plan prêt",
   "ui.plan_reused": "Plan réutilisé",
@@ -358,6 +360,7 @@
   "ui.start_a_new_search_from_the_current_situation": "Lancer une nouvelle recherche à partir de la situation actuelle.",
   "ui.stop_searching_and_keep_the_route_found_so_far": "Arrêtez la recherche et conservez le plan d'action trouvé jusqu'à présent.",
   "ui.stop_search_and_play_best_plan": "Arrête la recherche et joue le meilleur plan trouvé jusqu’ici.",
+  "ui.play_potion_alternative": "Jouez la route gagnante qui économise des PV grâce aux potions.",
   "ui.play_this_turn_using_the_route": "Joue ce tour selon le plan.",
   "ui.play_the_route_automatically_until_combat_ends": "Joue automatiquement le plan jusqu’à la fin du combat.",
   "ui.stop_automatic_play_after_the_current_action_finishes": "Arrête le jeu automatique après l’action en cours.",

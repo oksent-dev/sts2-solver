@@ -615,7 +615,7 @@ internal static class PlayerTurnSetupRuntime
     /// Starts driving the visible page from the current plan. The controller has already cleared
     /// any user-stop flag when this is called for an explicit "execute current turn".
     /// </summary>
-    internal static bool TryStartDriving(bool deployAfterSetup)
+    internal static bool TryStartDriving(bool deployAfterSetup, CombatControllerResult? selected = null)
     {
         if (_active is not { PageOpen: true, PlanReady: true, Driving: false, Result: not null } t)
             return false;
@@ -627,6 +627,8 @@ internal static class PlayerTurnSetupRuntime
         NGame? host = NGame.Instance;
         if (host == null)
             return false;
+        if (selected != null)
+            t.Result = selected;
         t.DeployAfterSetup |= deployAfterSetup;
         t.Driving = true;
         t.DroveSelection = true;

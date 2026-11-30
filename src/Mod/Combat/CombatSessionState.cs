@@ -174,6 +174,7 @@ internal sealed class CombatSearchRun
 
     /// <summary>The plan this search was launched with; the continuation keeps it host-only.</summary>
     internal SearchPlan? RequestPlan { get; init; }
+    internal CombatPotionChoice? PotionAlternative { get; init; }
 }
 
 /// <summary>
@@ -189,6 +190,8 @@ internal sealed record CombatSearchContinuation(
     SearchPlan Plan,
     int StartTurn,
     CombatControllerResult Result);
+
+internal sealed record CombatPotionChoice(CombatRoutePlan Plan, int HpSaved, CombatStateStamp Stamp);
 
 /// <summary>The controller's owned result, with the projection baseline applied.</summary>
 internal sealed record CombatControllerResult(
@@ -213,6 +216,8 @@ internal sealed record CombatControllerResult(
     IReadOnlyDictionary<string, int>? CapacityDroppedRegions = null,
     string[]? PotionsUsedSoFar = null)
 {
+    internal CombatPotionChoice? PotionAlternative { get; init; }
+
     internal bool WasReused => Plan.WasReused;
 
     internal int StartTurn => IsContinuationSetup && Plan.Actions.Length == 0

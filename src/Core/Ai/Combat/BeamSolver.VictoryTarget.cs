@@ -22,7 +22,7 @@ internal sealed partial class BeamSolver
     private VictoryStopTarget CaptureVictoryTarget(IReadOnlyList<Battle> roots)
     {
         BoundFeatures? bound = _options.Bound;
-        if (bound is null || !_zeroGrowthBudget || _options.HasUnboundedGrowthTargets
+        if (bound is null || !_zeroGrowthBudget || _prioritizeGrowthOnVictory || _options.HasUnboundedGrowthTargets
             || !_potionCostMonotone || roots.Count == 0)
             return VictoryStopTarget.Unknown;
         int bestEffective = int.MaxValue;
@@ -78,7 +78,7 @@ internal sealed partial class BeamSolver
     {
         if (!key.Won || (state.Flags & BattleFlags.HasRisk) != 0
             || features.ProjectedDeathSaveUseCount != 0
-            || !_zeroGrowthBudget || _options.HasUnboundedGrowthTargets
+            || !_zeroGrowthBudget || _prioritizeGrowthOnVictory || _options.HasUnboundedGrowthTargets
             || !_scorer.GrowthTargetsSatisfied(features) || !_scorer.RelicGoalsMet(features)
             || key.TheftLossRank != 0
             || features.PlayerMaxHp < _scorer.RulesForCodec.InitialPlayerMaxHp

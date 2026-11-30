@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "Juego automático en pausa. Elige una ruta.",
   "ui.logging_has_not_initialized": "El registro no se ha inicializado",
   "ui.log_packaging_did_not_complete": "El empaquetado de registros no se completó",
   "ui.export_mod_logs": "Exportar registros de modificación",
@@ -67,6 +68,7 @@
   "ui.execution_paused": "Ejecución en pausa",
   "ui.current_route_summary": "Resumen del plan de acción actual",
   "ui.execution_complete": "Ejecución completa",
+  "action.play_with_potions": "Jugar con pociones (ahorra {0} PS)",
   "action.play_turn": "Jugar turno",
   "ui.plan_ready": "Plan listo",
   "ui.plan_reused": "Plan reutilizado",
@@ -358,6 +360,7 @@
   "ui.start_a_new_search_from_the_current_situation": "Iniciar una nueva búsqueda a partir de la situación actual.",
   "ui.stop_searching_and_keep_the_route_found_so_far": "Deje de buscar y mantenga el plan de acción encontrado hasta el momento.",
   "ui.stop_search_and_play_best_plan": "Detén la búsqueda y juega el mejor plan encontrado hasta ahora.",
+  "ui.play_potion_alternative": "Juega la ruta ganadora que ahorra PS con pociones.",
   "ui.play_this_turn_using_the_route": "Juega este turno siguiendo el plan.",
   "ui.play_the_route_automatically_until_combat_ends": "Ejecuta automáticamente el plan hasta que termine el combate.",
   "ui.stop_automatic_play_after_the_current_action_finishes": "Detiene el juego automático al terminar la acción actual.",

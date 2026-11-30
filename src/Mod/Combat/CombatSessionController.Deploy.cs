@@ -15,6 +15,8 @@ internal static partial class CombatSessionController
 {
     private static void StartFullAutoDeployment(CombatControllerResult result)
     {
+        if (TryPauseForPotionChoice(result))
+            return;
         CombatRouteOutcome outcome = result.Outcome;
 #if STS2_SOLVER_TESTING
         if (CombatControllerTestHooks.ForceProjectedDeathTurn)
@@ -56,6 +58,13 @@ internal static partial class CombatSessionController
         }
         InvalidateSearchContinuation("deployment");
         int firstActionIndex = RouteStartIndex(result);
+        if (result.PotionAlternative != null)
+        {
+            CombatControllerResult chosen = result with { PotionAlternative = null };
+            if (ReferenceEquals(_continuationSource, result))
+                _continuationSource = chosen;
+            result = chosen;
+        }
         ReplayedAction[] turnActions = [.. CombatRouteDecision
             .CurrentTurnActions(result.Plan.Actions, result.StartTurn)
             .Where(action => action.Index >= firstActionIndex)];

@@ -908,8 +908,10 @@ internal static partial class CombatSessionController
         {
             _automaticSearchPaused = false;
             _automaticSearchPausedTurn = null;
-            if (_pauseCode == "stopped" || IsTurnStopPause(_pauseCode))
+            if (_pauseCode is "stopped" or PotionChoicePause || IsTurnStopPause(_pauseCode))
             {
+                if (_pauseCode == PotionChoicePause)
+                    _runPaused = false;
                 _pauseCode = null;
                 _pauseReason = null;
             }
@@ -918,7 +920,7 @@ internal static partial class CombatSessionController
         }
         if (_automaticSearchPaused)
         {
-            if (!IsTurnStopPause(_pauseCode))
+            if (_pauseCode != PotionChoicePause && !IsTurnStopPause(_pauseCode))
             {
                 _pauseCode = "stopped";
                 _pauseReason = "stopped_by_user";

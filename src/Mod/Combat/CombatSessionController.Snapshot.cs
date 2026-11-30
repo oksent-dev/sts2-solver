@@ -102,6 +102,7 @@ internal static partial class CombatSessionController
             CanStartSearch = canStart,
             CanStopSearch = _search != null,
             CanPlayBestPlan = _search is { } activeSearch && CanPlayBestPlan(activeSearch),
+            PotionAlternativeHpSaved = AvailablePotionChoice(latestStateMatches)?.PotionAlternative?.HpSaved,
             SearchBlockReason = searchBlock,
             CurrentTurnRouteReady = canExecute,
             CanContinueSearch = canContinue,

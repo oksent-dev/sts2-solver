@@ -90,6 +90,10 @@ internal static class ScoreCompiler
             Powers = powers,
             PotionStrategicCost = potionCosts,
             GrowthBudgets = policy.EffectiveGrowthBudgets.ToCore(),
+            PrioritizeGrowthOnVictory = !policy.IgnoreGrowthRewards
+                && policy.EffectiveHasGrowthTargets
+                && state.RunState.CurrentActIndex is 0 or 1
+                && ResolveNativeHpRelief(state) == BossHpRelief.ActClearHeal,
             RequiredGrowthRewards = policy.EffectiveHasGrowthTargets
                 ? policy.RequiredGrowthRewards.ToCore()
                 : default,

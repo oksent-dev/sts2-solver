@@ -114,6 +114,9 @@ internal sealed record CombatUiSnapshot
 
     public bool CanPlayBestPlan { get; init; }
 
+    /// <summary>Damage saved by a winning potion route still playable from the current root.</summary>
+    public int? PotionAlternativeHpSaved { get; init; }
+
     /// <summary>Stable <see cref="SearchBlockReason"/> when search is not possible.</summary>
     public string? SearchBlockReason { get; init; }
 

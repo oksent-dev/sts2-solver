@@ -1,4 +1,5 @@
 {
+  "ui.choose_potion_plan": "Otomatik oyun duraklatıldı. Bir rota seç.",
   "ui.logging_has_not_initialized": "Günlük kaydı başlatılmadı",
   "ui.log_packaging_did_not_complete": "Kütük paketleme tamamlanmadı",
   "ui.export_mod_logs": "Mod günlüklerini dışa aktar",
@@ -67,6 +68,7 @@
   "ui.execution_paused": "Uygulama duraklatıldı",
   "ui.current_route_summary": "Mevcut eylem planı özeti",
   "ui.execution_complete": "Yürütme tamamlandı",
+  "action.play_with_potions": "İksirlerle oyna ({0} can koru)",
   "action.play_turn": "Turu oyna",
   "ui.plan_ready": "Plan hazır",
   "ui.plan_reused": "Plan yeniden kullanıldı",
@@ -358,6 +360,7 @@
   "ui.start_a_new_search_from_the_current_situation": "Mevcut durumdan yeni bir arama başlatın.",
   "ui.stop_searching_and_keep_the_route_found_so_far": "Aramayı bırakın ve şu ana kadar bulunan eylem planını koruyun.",
   "ui.stop_search_and_play_best_plan": "Aramayı durdur ve şimdiye kadarki en iyi planı oyna.",
+  "ui.play_potion_alternative": "İksir kullanarak can kaybını azaltan galibiyet rotasını oyna.",
   "ui.play_this_turn_using_the_route": "Bu turu plana göre oynar.",
   "ui.play_the_route_automatically_until_combat_ends": "Savaş bitene kadar planı otomatik olarak uygular.",
   "ui.stop_automatic_play_after_the_current_action_finishes": "Mevcut eylem tamamlandıktan sonra otomatik oynamayı durdurur.",

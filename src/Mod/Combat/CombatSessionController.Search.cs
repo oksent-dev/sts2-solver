@@ -449,6 +449,7 @@ internal static partial class CombatSessionController
                 ProjectedBattleHpLossIncrease = 0,
                 RecalculatedAfterCompleteProjection = false,
                 Reason = "reuse",
+                PotionAlternative = null,
                 PotionsUsedSoFar = PotionsUsedSoFar(),
                 BattleHpLostSoFar = BattleHpLostSoFar(),
             };
@@ -616,7 +617,10 @@ internal static partial class CombatSessionController
             run.Outcome, run.MemberRuns, ReasonName(session.Reason),
             run.Plan.Root.Counter(Sts2Solver.Simulation.Combat.Counter.CumulativeHpLost),
             CapacityDroppedRegions: run.Outcome.CapacityDroppedRegions,
-            PotionsUsedSoFar: PotionsUsedSoFar());
+            PotionsUsedSoFar: PotionsUsedSoFar())
+        {
+            PotionAlternative = run.PotionAlternative,
+        };
         if (session.StopRequested)
         {
             _names ??= CombatDisplayNames.Capture(_state!);
@@ -671,7 +675,10 @@ internal static partial class CombatSessionController
             $"resume_merge={run.Outcome.ResumeMerge?.Reason ?? "-"}");
         ArmAutomaticExecution();
         if (session.DeployWhenReady)
-            StartDeployment(result);
+        {
+            if (!TryPauseForPotionChoice(result))
+                StartDeployment(result);
+        }
         else if (_runCombat)
             StartFullAutoDeployment(result);
     }

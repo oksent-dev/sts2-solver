@@ -677,6 +677,7 @@ internal sealed partial class SolverOverlay : CanvasLayer
     internal Button? ExecuteCombatButtonForTest => _executeCombatButton;
 
     internal Button? StopExecutionButtonForTest => _stopButton;
+    internal Button? PotionPlanButtonForTest => _potionPlanButton;
 
     internal SolverSidebar? SidebarForTest => _sidebar;
 
