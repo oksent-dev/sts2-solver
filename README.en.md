@@ -63,6 +63,10 @@ Spire Solver searches faster in 118 of the 126 combats. Opening searches take 37
 
 ## Installation
 
+The fork ZIP targets Steam `public-beta` v0.115.0. Install RitsuLib 0.6.18 or later and extract the `Sts2Solver` folder into the game's `mods` directory. [Fork releases](https://github.com/oksent-dev/sts2-solver/releases).
+
+For the upstream Workshop edition:
+
 1. Subscribe to Spire Solver and RitsuLib (0.6.18 or later) on the Steam Workshop. When you switch game branches, the mod automatically loads the matching version.
 2. On the first launch, confirm that you want to load mods, then restart the game.
 
@@ -76,7 +80,7 @@ Spire Solver searches faster in 118 of the 126 combats. Opening searches take 37
 - If a result differs from the prediction, a death is projected or an action cannot be performed, execution stops at once; press **Search again**, or confirm and press **Play combat** to continue.
 - Unsupported content (for example cards added by other Mods) is rejected instead of being played blindly.
 - It can be installed together with CombatSolver, but let only one of them execute each turn, or they get in each other's way.
-- **Settings** holds play speed, search tier, search parallelism and more; **Potions** sets how each potion is used, and **Growth** sets how much extra HP the solver may spend for each long-term gain outside the fight (for example Feed or Genetic Algorithm). At the Act 1 and Act 2 bosses, winning routes prioritize enabled growth rewards regardless of this budget. Act 3 uses its regular policy.
+- **Settings** holds play speed, search tier, search parallelism and more; **Potions** sets the minimum HP savings for each potion type, and **Growth** sets how much extra HP the solver may spend for each long-term gain outside the fight (for example Feed or Genetic Algorithm). At the Act 1 and Act 2 bosses, winning routes prioritize enabled growth rewards regardless of this budget. Act 3 uses its regular policy.
 
 ## Feedback
 
